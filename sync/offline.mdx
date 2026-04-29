@@ -1,0 +1,110 @@
+---
+title: "Using Chiri offline and handling sync errors"
+description: "Chiri stores all tasks locally in SQLite so you can create, edit, and complete tasks without network access, then syncs when you reconnect."
+---
+
+Chiri keeps a full copy of all your tasks in a local SQLite database (`chiri.db`). This means the app works completely offline — you can create, edit, complete, and delete tasks at any time without a network connection. Changes made offline are queued and pushed to your CalDAV server the next time Chiri can reach it.
+
+## How offline works
+
+When you use Chiri without a network connection, every change is written immediately to the local database:
+
+- **Creating or editing a task** — the task is saved locally with `synced: false`, indicating it has not yet been confirmed by the server.
+- **Completing a task** — the status change is written to the local database immediately.
+- **Deleting a task** — the task is removed from the local database, and its UID and server URL are recorded in a `pending_deletions` queue so the deletion can be sent to the server later.
+
+The app remains fully functional during offline periods. Chiri shows an offline indicator when it cannot reach any of your configured CalDAV servers.
+
+## When you reconnect
+
+When network access is restored (and **Sync on reconnect** is enabled in **Settings → Sync**), Chiri automatically runs a full sync:
+
+<Steps>
+  <Step title="Push unsynced tasks">
+    All tasks with `synced: false` are pushed to the server via HTTP `PUT`. New tasks without a server URL are created; existing tasks that were edited offline are updated.
+  </Step>
+  <Step title="Process pending deletions">
+    Tasks deleted while offline are sent to the server as `DELETE` requests and cleared from the queue.
+  </Step>
+  <Step title="Fetch server changes">
+    Chiri retrieves the latest state from each calendar and reconciles any changes made on other devices or clients while you were offline.
+  </Step>
+</Steps>
+
+<Note>
+  You can also trigger a manual sync at any time using the **Sync** button in the toolbar or via the application menu, regardless of whether auto-sync is enabled.
+</Note>
+
+## Sync error handling
+
+If an account fails to connect during sync, Chiri shows a toast notification with the error message and an **Edit Account** button that opens the account settings directly. The failed account is skipped for the rest of that sync cycle, but all other accounts continue syncing normally.
+
+If a specific calendar fails to sync (for example, the server returns an unexpected response when fetching tasks), Chiri skips the reconciliation step for that calendar to avoid accidentally deleting local data. Your local changes that were already pushed are preserved. A toast notification is shown so you know which calendar encountered the problem.
+
+## Common sync errors
+
+<AccordionGroup>
+  <Accordion title='"Account sync failed"'>
+    Chiri could not authenticate or connect to the CalDAV server for this account.
+
+    **Steps to resolve:**
+    1. Open **Settings → Connections** and select the affected account.
+    2. Verify the server URL, username, and password.
+    3. If your server uses a self-signed certificate, enable **Accept invalid certificates** for the account.
+    4. Save the account and run a manual sync.
+  </Accordion>
+  <Accordion title='"Calendar sync failed"'>
+    Chiri connected to the account but encountered an error fetching or updating a specific calendar.
+
+    **Steps to resolve:**
+    1. Check whether the CalDAV server is reachable and not in maintenance.
+    2. Wait a few minutes and retry using the **Sync** button.
+    3. If the error persists, check the server logs or contact your server administrator.
+  </Accordion>
+  <Accordion title='"Failed to fetch tasks"'>
+    The server returned an unexpected response when Chiri requested the task list for a calendar. Chiri skipped the reconciliation step to prevent data loss.
+
+    **Steps to resolve:**
+    1. Retry the sync manually — transient server errors often resolve on their own.
+    2. If the calendar consistently fails, check whether your CalDAV server supports `REPORT calendar-query` and `REPORT calendar-multiget` requests for VTODO components.
+    3. Open the app logs (**Settings → Data → Open folder**) for more detail on the exact server response.
+  </Accordion>
+</AccordionGroup>
+
+## Local-only tasks
+
+Tasks created when no calendar is assigned — or when no CalDAV account has been added yet — are stored locally with the `localOnly` flag set to `true`. These tasks are never pushed to any server.
+
+To sync a local-only task, move it to a calendar by editing the task and selecting a calendar. On the next sync, Chiri will create the task on the server.
+
+## Where your data is stored
+
+The Chiri database is stored in the app's platform configuration directory:
+
+<Tabs>
+  <Tab title="macOS">
+    ```
+    ~/Library/Application Support/moe.sapphic.Chiri/chiri.db
+    ```
+  </Tab>
+  <Tab title="Linux">
+    ```
+    ~/.config/moe.sapphic.Chiri/chiri.db
+    ```
+  </Tab>
+  <Tab title="Windows">
+    ```
+    %APPDATA%\moe.sapphic.Chiri\chiri.db
+    ```
+  </Tab>
+</Tabs>
+
+You can back up this file directly to preserve your local task data. However, for tasks that are synced to a CalDAV server, the server is the authoritative source — re-syncing after a database reset will restore all synced tasks.
+
+## Resetting the database
+
+If your local database becomes corrupted or you want to start fresh, go to **Settings → Data → Reset Database**.
+
+<Warning>
+  Resetting the database permanently deletes `chiri.db` and all locally stored data, including accounts, calendars, and tasks. Tasks that have been synced to a CalDAV server can be recovered by re-adding your accounts and running a sync. Tasks that were created locally and never synced cannot be recovered. Only use this option as a last resort.
+</Warning>

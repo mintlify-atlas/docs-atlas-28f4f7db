@@ -1,0 +1,83 @@
+---
+title: "Setting default values for new tasks"
+description: "Pre-fill priority, status, calendar, dates, reminders, and recurrence so that every new task you create starts with the right values automatically."
+---
+
+Task defaults let you pre-fill fields whenever you create a new task, so you don't have to set the same values repeatedly. For example, if you always want new tasks assigned to a specific calendar, or always want a reminder one day before the due date, you can configure those values once and have them applied automatically. Access these settings at **Settings → Tasks → Defaults**.
+
+## Default fields
+
+The following fields can all be given default values. Any value you set here is applied when a new task is created; you can still change the value on the task itself at any time.
+
+| Field | Options |
+|-------|---------|
+| **Default calendar** | Any calendar from your connected accounts, or "Use active calendar" to assign to whatever calendar is currently selected in the sidebar |
+| **Default priority** | None, Low, Medium, High |
+| **Default status** | Needs Action, In Process, Completed, Cancelled |
+| **Default percent complete** | 0–100 (in steps of 5) |
+| **Default tags** | Any number of existing tags; they are applied automatically to each new task |
+| **Default start date** | See [start date options](#default-start-date-options) below |
+| **Default due date** | None, Today, Tomorrow, In 1 week, In 2 weeks |
+| **Default reminders** | One or more reminder offsets; see [reminder options](#default-reminder-options) below |
+| **Default recurrence** | An RRULE string configured via the repeat picker (e.g. weekly on weekdays) |
+| **Default repeat from** | Due date or completion date — controls when the next occurrence is scheduled after you complete a recurring task |
+
+### Default start date options
+
+Start date defaults can be relative to today or relative to the task's due date.
+
+<Tabs>
+  <Tab title="Relative to today">
+    | Value | Resolves to |
+    |-------|------------|
+    | None | No start date |
+    | Today | The current date |
+    | Tomorrow | The day after creation |
+    | In 1 week | 7 days from creation |
+    | In 2 weeks | 14 days from creation |
+  </Tab>
+  <Tab title="Relative to due date">
+    | Value | Resolves to |
+    |-------|------------|
+    | Due date | Same day as the due date (all-day) |
+    | Due time | Same date and time as the due date |
+    | Day before due | One day before the due date |
+    | Week before due | Seven days before the due date |
+  </Tab>
+</Tabs>
+
+<Note>If you choose a due-date-relative start date but the task has no due date set, no start date will be applied.</Note>
+
+### Default reminder options
+
+You can add multiple default reminders. Each new task will receive all of them.
+
+| Value | When the reminder fires |
+|-------|------------------------|
+| At due time | Exactly when the task is due |
+| 5 minutes before due | 5 min before the due time |
+| 15 minutes before due | 15 min before the due time |
+| 30 minutes before due | 30 min before the due time |
+| 1 hour before due | 1 hr before the due time |
+| 2 hours before due | 2 hrs before the due time |
+| 1 day before due | 24 hrs before the due time |
+| 2 days before due | 48 hrs before the due time |
+| 1 week before due | 7 days before the due time |
+
+<Warning>Default reminders only fire if the task has a due date. A task without a due date cannot resolve a relative reminder offset.</Warning>
+
+## Configuring defaults
+
+<Steps>
+  <Step title="Open Settings">
+    Click the gear icon in the sidebar.
+  </Step>
+  <Step title="Go to Tasks → Defaults">
+    Select the **Tasks** category, then the **Defaults** subtab.
+  </Step>
+  <Step title="Set your values">
+    Adjust status, progress, priority, calendar, dates, tags, reminders, and recurrence as needed. Changes take effect immediately for any tasks created after saving.
+  </Step>
+</Steps>
+
+<Tip>If you use multiple workflows (e.g. work vs. personal), you can quickly update the default calendar before a batch of task entries, then switch it back — no need to assign each task manually.</Tip>

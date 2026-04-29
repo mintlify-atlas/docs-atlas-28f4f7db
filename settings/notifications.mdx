@@ -1,0 +1,97 @@
+---
+title: "Configuring notifications and reminders"
+description: "Grant notification permission, enable reminder and overdue alerts, set quiet hours, and configure all-day reminder timing in Chiri."
+---
+
+Chiri can send native OS notifications when task reminders fire or when a task becomes overdue. Notifications are delivered through the operating system's notification system, so they appear in your notification center or tray alongside other apps. All notification settings are at **Settings → Notifications**.
+
+## Enabling notifications
+
+<Tabs>
+  <Tab title="macOS">
+    macOS requires explicit permission before Chiri can send notifications.
+
+    <Steps>
+      <Step title="Open Settings → Notifications">
+        Click the gear icon, then select the **Notifications** subtab.
+      </Step>
+      <Step title="Grant permission">
+        If Chiri has not been granted permission, a permission card appears below the main toggle. Click **Request permission** in that card to trigger the macOS system prompt.
+      </Step>
+      <Step title="Enable notifications in-app">
+        Once macOS reports the permission as **granted** or **provisional**, the **Enable notifications** toggle becomes active. Turn it on to start receiving notifications.
+      </Step>
+    </Steps>
+
+    <Warning>Until macOS permission is granted, the in-app notification toggle is disabled. You must approve the system prompt (or update permissions in System Settings → Notifications → Chiri) before the toggle becomes available.</Warning>
+  </Tab>
+  <Tab title="Windows / Linux">
+    On Windows and Linux, notification permission is managed at the OS level and Chiri does not show a separate permission card.
+
+    <Steps>
+      <Step title="Open Settings → Notifications">
+        Click the gear icon, then select the **Notifications** subtab.
+      </Step>
+      <Step title="Enable notifications">
+        Toggle **Enable notifications** on. Chiri will use the platform notification APIs directly.
+      </Step>
+    </Steps>
+
+    <Note>If notifications do not appear, check that your OS notification settings allow alerts from the Chiri application (e.g. Windows Focus Assist or a Linux desktop's Do Not Disturb mode).</Note>
+  </Tab>
+</Tabs>
+
+## How reminders work
+
+Reminders are set per-task in the task editor (see the **Reminders** field). Each reminder is a scheduled alert tied to the task's due date or a specific absolute time. When the reminder time arrives, Chiri fires a native OS notification containing the task title.
+
+You can add multiple reminders to a single task. Default reminders (configured in **Settings → Tasks → Defaults**) are applied automatically to every new task you create.
+
+## Notification settings
+
+Once notifications are enabled, two sub-options become available:
+
+| Option | Description |
+|--------|-------------|
+| **Reminders** | Send a notification when a task reminder is due |
+| **Overdue tasks** | Send a notification when a task's due date has passed without being completed |
+
+You can enable or disable each independently.
+
+## Quiet hours
+
+Quiet hours suppress all notifications during a defined time window — useful if you don't want Chiri alerts outside working hours or during sleep.
+
+<Steps>
+  <Step title="Enable quiet hours">
+    In **Settings → Notifications**, toggle **Quiet hours** on.
+  </Step>
+  <Step title="Set the window">
+    Click the **From** and **Until** time buttons to configure the start and end of the quiet window using the time picker.
+  </Step>
+</Steps>
+
+## All-day reminder notifications
+
+When a reminder is attached to an all-day task (a task with no specific time on its due date), there is no clock time to fire at. Chiri lets you set a default hour for these reminders.
+
+Enable **All-day reminder notifications** in **Settings → Notifications**, then click the **All-day reminder time** button to choose the hour. For example, set it to 9:00 AM so all-day reminders fire at the start of the workday.
+
+## Quick time presets
+
+Quick time presets appear as shortcut buttons inside time pickers (the reminder and date pickers). They let you set a common time with a single click rather than scrolling through the clock.
+
+Configure them in **Settings → App → Region & Time**.
+
+| Preset | Default time |
+|--------|-------------|
+| Morning | 9:00 AM |
+| Afternoon | 12:00 PM |
+| Evening | 6:00 PM |
+| Night | 9:00 PM |
+
+Click any preset label to open a time picker and change its value.
+
+## System tray
+
+On supported platforms, Chiri can run as a system tray icon so the app remains accessible without keeping the main window open. Enable or disable the tray icon in **Settings → System**.

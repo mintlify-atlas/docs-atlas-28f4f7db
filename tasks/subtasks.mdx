@@ -1,0 +1,81 @@
+---
+title: "Organizing tasks with subtasks"
+description: "Learn how to create, nest, and manage subtask hierarchies in Chiri, with details on calendar inheritance, reordering, and deletion behavior."
+---
+
+Subtasks let you break a complex task into smaller, trackable steps. In Chiri, the parent-child relationship between tasks is stored using the `RELATED-TO;RELTYPE=PARENT` property in the VTODO, which is part of the iCalendar standard. Other CalDAV clients that support `RELATED-TO` — such as Tasks.org and Evolution — will also recognize and display the hierarchy.
+
+## Creating a subtask
+
+There are two ways to create a subtask:
+
+<Tabs>
+  <Tab title="Context menu">
+    Right-click a task in the task list and choose **Add subtask**. A dialog appears where you can type the subtask title. The new task is created as a child of the task you right-clicked.
+  </Tab>
+  <Tab title="Editor panel">
+    Open a task in the editor panel by clicking on it. Scroll to the **Subtasks** section and click **Add subtask**. Type the subtask title and press **Enter**. The subtask is created immediately with the same calendar as the parent.
+  </Tab>
+  <Tab title="Drag and drop">
+    Drag any existing task by its handle and drop it onto another task. Chiri will nest the dragged task as a subtask of the target. A tooltip appears during the drag to confirm the nesting action.
+  </Tab>
+</Tabs>
+
+## Parent-child relationship
+
+Each subtask stores the UID of its parent in the `parentUid` field, which is serialized as `RELATED-TO;RELTYPE=PARENT:<parent-uid>` in the VTODO.
+
+```text
+RELATED-TO;RELTYPE=PARENT:550e8400-e29b-41d4-a716-446655440000
+```
+
+Chiri reads this property when importing tasks from a CalDAV server and reconstructs the hierarchy automatically. If a task references a parent UID that does not exist in the current data set, the task is displayed at the root level until the parent is synced.
+
+## Nesting depth
+
+Subtasks can be nested to any depth. A subtask can itself have subtasks, and those subtasks can have further children. The editor panel shows the full subtask tree for a given task, and you can expand or collapse individual branches within it.
+
+Parent tasks display a subtask count badge in the task list showing the total number of direct children. The badge is configurable in **Settings → Tasks → Badges**.
+
+## Collapsing and expanding subtasks
+
+Click the chevron arrow to the left of a parent task's checkbox to collapse its subtasks. Collapsed tasks show only the parent row; the children are hidden but not deleted. The collapsed state is stored locally and does not sync to the CalDAV server.
+
+## Calendar inheritance
+
+When you nest a task under a parent that belongs to a different calendar, Chiri automatically moves the subtask (and all of its descendants) to the parent's calendar. This ensures the entire task tree lives in one calendar and is visible to other clients browsing that calendar.
+
+<Warning>
+  Moving a subtask to a different calendar by dragging it under a parent in another calendar will change the task's `calendarId` and `accountId`. The old calendar entry is deleted from the server and a new one is created in the target calendar on the next sync.
+</Warning>
+
+## Reordering subtasks
+
+Subtasks can be reordered within their parent using drag and drop in the editor panel, just like top-level tasks. The `X-APPLE-SORT-ORDER` property is updated to reflect the new position. Sibling order is independent per parent — moving a subtask does not affect the order of tasks in other branches.
+
+## Deleting a parent task
+
+When you delete a task that has subtasks, Chiri asks what to do with the children:
+
+<AccordionGroup>
+  <Accordion title="Delete all subtasks">
+    The parent and all of its descendants are deleted. Each task is added to the pending deletions queue and removed from the CalDAV server on the next sync.
+  </Accordion>
+  <Accordion title="Keep subtasks (promote to root)">
+    The parent is deleted, but its direct children have their `parentUid` cleared. They move to the root level of the task list and are re-synced to the server without the `RELATED-TO` property.
+  </Accordion>
+</AccordionGroup>
+
+You can set your preferred default behavior in **Settings → Tasks → Behavior** under the **When deleting a task with subtasks** option.
+
+## Circular reference prevention
+
+Chiri prevents circular parent-child references automatically. If you attempt to drag a parent task onto one of its own descendants, the operation is silently rejected. The check traverses the full ancestor chain, so indirect cycles (A → B → C → A) are also caught.
+
+## Cross-client compatibility
+
+The `RELATED-TO;RELTYPE=PARENT` property is defined in RFC 5545. CalDAV clients that implement this property will see the parent-child relationship when they sync from the same server. Clients that do not support `RELATED-TO` will display all tasks as independent items without hierarchy.
+
+<Note>
+  Apple Reminders does not display subtasks created via `RELATED-TO` as a hierarchy in its UI, but it preserves the property when syncing, so the relationship is not lost if you switch back to Chiri.
+</Note>

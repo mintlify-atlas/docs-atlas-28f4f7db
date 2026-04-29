@@ -1,0 +1,77 @@
+---
+title: "Installing and using Chiri on macOS"
+description: "Install Chiri on macOS using the DMG for Apple Silicon or Intel. Covers Gatekeeper, notification permissions, menu bar icon, and macOS-specific behavior."
+---
+
+Chiri ships as a DMG for macOS, with separate builds for Apple Silicon (M-series) and Intel Macs. Because Chiri is not yet notarized with Apple, you may need to take an extra step on first launch to get past Gatekeeper.
+
+## Installation
+
+<Steps>
+  <Step title="Download the correct DMG for your Mac">
+    Choose the build that matches your processor:
+
+    - [chiri\_0.8.1\_aarch64.dmg](https://github.com/SapphoSys/chiri/releases/download/app-v0.8.1/chiri_0.8.1_aarch64.dmg) — Apple Silicon (M1, M2, M3, M4)
+    - [chiri\_0.8.1\_x64.dmg](https://github.com/SapphoSys/chiri/releases/download/app-v0.8.1/chiri_0.8.1_x64.dmg) — Intel
+
+    If you are unsure which processor your Mac has, click the Apple menu → **About This Mac**.
+  </Step>
+  <Step title="Open the DMG and drag Chiri to Applications">
+    Double-click the downloaded `.dmg` file to mount it. Drag the **Chiri** app icon into the **Applications** folder shortcut in the DMG window.
+  </Step>
+  <Step title="Bypass Gatekeeper on first launch">
+    Because Chiri is not notarized with Apple, macOS Gatekeeper will block it from opening normally. To launch it for the first time:
+
+    1. Open **Finder** and navigate to your **Applications** folder.
+    2. Right-click (or Control-click) the **Chiri** app.
+    3. Select **Open** from the context menu.
+    4. Click **Open** in the dialog that appears.
+
+    You only need to do this once. Subsequent launches work normally from Spotlight, Dock, or Finder.
+
+    <Warning>
+      Do not double-click the app directly on first launch — Gatekeeper will show an error with no option to proceed. Always use right-click → **Open** the first time.
+    </Warning>
+  </Step>
+  <Step title="Complete onboarding">
+    Chiri opens to the onboarding screen where you can connect your first CalDAV account. Follow the prompts to add a server and start managing your tasks.
+  </Step>
+</Steps>
+
+## Notification permissions
+
+macOS requires apps to request explicit permission before sending notifications. If Chiri has not been granted permission, it will display a banner in the app prompting you to enable notifications.
+
+Click **Request permission** in the banner to trigger the macOS permission dialog. If the dialog does not appear — which can happen when macOS has cached a previous decision — you can reset the permission manually:
+
+1. Open **System Settings → Notifications**.
+2. Find **Chiri** in the list.
+3. Toggle notifications off and back on to reset the permission state.
+
+You can also click **Open macOS Settings** in the Chiri notification banner to jump directly to the correct pane in System Settings.
+
+<Info>
+  If notification permission shows as **Denied**, the in-app button will not re-prompt you. Open System Settings → Notifications → Chiri and enable notifications from there.
+</Info>
+
+## System tray (menu bar)
+
+Chiri can add an icon to the macOS menu bar. To enable it, open **Settings → System** and toggle **Enable system tray**. Restart the app when prompted. Once active, the Chiri icon appears in the menu bar and you can right-click it to show or hide the main window.
+
+## Data storage
+
+Chiri stores its database at:
+
+```
+~/Library/Application Support/moe.sapphic.Chiri/chiri.db
+```
+
+This directory is also used for application configuration. To back up your data, copy this directory before reinstalling or migrating to a new Mac.
+
+## App menu
+
+Chiri adds custom items to the macOS application menu (the **File** and **Edit** menus in the menu bar). These include keyboard shortcuts for common actions. You can customize keyboard shortcuts in **Settings → Keyboard shortcuts**.
+
+## App icon
+
+Chiri uses a macOS-style icon designed to fit in with the system visual language, including liquid glass treatment on macOS Sequoia and later.

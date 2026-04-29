@@ -1,0 +1,92 @@
+{
+  "projectType": "saas",
+  "projectName": "Chiri",
+  "projectDescription": "A cross-platform, CalDAV-compatible task management desktop app built with Tauri that syncs tasks across devices using the iCalendar VTODO standard.",
+  "theme": "almond",
+  "primaryColor": "#1b97d4",
+  "lightColor": "#42a7db",
+  "darkColor": null,
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "introduction",
+              "installation",
+              "quickstart"
+            ]
+          },
+          {
+            "group": "Connecting Accounts",
+            "pages": [
+              "accounts/overview",
+              "accounts/server-types",
+              "accounts/advanced-connection"
+            ]
+          },
+          {
+            "group": "Managing Tasks",
+            "pages": [
+              "tasks/creating-tasks",
+              "tasks/task-fields",
+              "tasks/subtasks",
+              "tasks/tags",
+              "tasks/recurring-tasks"
+            ]
+          },
+          {
+            "group": "Sync & Data",
+            "pages": [
+              "sync/how-sync-works",
+              "sync/import-export",
+              "sync/offline"
+            ]
+          },
+          {
+            "group": "Customization",
+            "pages": [
+              "settings/appearance",
+              "settings/task-defaults",
+              "settings/notifications",
+              "settings/keyboard-shortcuts"
+            ]
+          },
+          {
+            "group": "Platform Guides",
+            "pages": [
+              "platforms/linux",
+              "platforms/macos",
+              "platforms/windows"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "CalDAV sync with Nextcloud, Baikal, Radicale, RustiCal, Fastmail, and generic CalDAV servers",
+    "iCalendar VTODO standard support for cross-client interoperability",
+    "Subtasks with parent-child hierarchy via RELATED-TO",
+    "Recurring tasks with RRULE support (repeat from due date or completion date)",
+    "Tags/categories with colors and icons synced via CATEGORIES",
+    "Task reminders/alarms with absolute and relative triggers",
+    "Import/export in ICS, JSON, Markdown, and CSV formats",
+    "Drag-and-drop task reordering with Apple sort order compatibility",
+    "Cross-platform desktop app (Windows, macOS, Linux) built with Tauri",
+    "Offline-capable with local SQLite database and pending sync queue",
+    "Multiple CalDAV accounts in a single app",
+    "Customizable task defaults, editor fields, and badge visibility"
+  ],
+  "publicApiSurface": [
+    "Task fields: title, description, status (needs-action/in-process/completed/cancelled), priority (high/medium/low/none), dueDate, startDate, reminders, tags, rrule, parentUid, url, percentComplete",
+    "CalDAV connection: connect(accountId, serverUrl, username, password, serverType, calendarHomeUrl, acceptInvalidCerts)",
+    "Server types: rustical, radicale, baikal, nextcloud, mailbox, fastmail, generic",
+    "Sync operations: performFullSync, syncCalendarsForAccount, syncCalendarTasks, pushTaskToServer",
+    "Task CRUD: createTask, updateTask, deleteTask, toggleTaskComplete",
+    "Export formats: ICS (iCalendar), JSON, Markdown, CSV",
+    "Sort modes: manual, smart, due-date, start-date, priority, title, modified, created"
+  ]
+}

@@ -1,81 +1,55 @@
 ---
-title: "Quickstart"
-description: "Start building awesome documentation in minutes"
-icon: 'rocket'
+title: 'Get started with Chiri'
+description: 'Connect Chiri to your CalDAV server, browse your calendars, and create your first task in a few minutes using this step-by-step guide.'
 ---
 
-## Get started in three steps
+This guide walks you through installing Chiri, connecting to a CalDAV server, and creating your first task. The whole process takes about five minutes if you have your server URL and credentials ready.
 
-Get your documentation site running locally and make your first customization.
+<Steps>
+  <Step title="Install Chiri">
+    Download and install Chiri for your operating system. Native installers are available for Windows, macOS, and Linux, with AUR and Nix flake options for Arch Linux and NixOS.
 
-### Step 1: Set up your local environment
+    See the [installation guide](/installation) for download links and per-platform instructions.
+  </Step>
+  <Step title="Launch Chiri and complete first-run setup">
+    Open Chiri from your applications menu or launcher. On first launch, Chiri initialises its local database and shows a welcome screen. No configuration is needed at this stage — Chiri will prompt you to add an account as your first action.
 
-<AccordionGroup>
-  <Accordion icon="copy" title="Clone your docs locally">
-    During the onboarding process, you created a GitHub repository with your docs content if you didn't already have one. You can find a link to this repository in your [dashboard](https://dashboard.mintlify.com).
-    
-    To clone the repository locally so that you can make and preview changes to your docs, follow the [Cloning a repository](https://docs.github.com/en/repositories/creating-and-managing-repositories/cloning-a-repository) guide in the GitHub docs.
-  </Accordion>
-  <Accordion icon="rectangle-terminal" title="Start the preview server">
-    1. Install the Mintlify CLI: `npm i -g mint`
-    2. Navigate to your docs directory and run: `mint dev`
-    3. Open `http://localhost:3000` to see your docs live!
-    
-    <Tip>Your preview updates automatically as you edit files.</Tip>
-  </Accordion>
-</AccordionGroup>
+    <Info>
+      Chiri stores your tasks locally and syncs them with your CalDAV server in the background. Your data is never sent to any third-party service.
+    </Info>
+  </Step>
+  <Step title="Add a CalDAV account">
+    In the welcome screen or the sidebar, click **Add account** and fill in the following fields:
 
-### Step 2: Deploy your changes
+    | Field | Value |
+    | ----- | ----- |
+    | Server URL | The base URL of your CalDAV server, e.g. `https://nextcloud.example.com/remote.php/dav` |
+    | Username | Your account username |
+    | Password | Your account password |
 
-<AccordionGroup>
-  <Accordion icon="github" title="Install our GitHub app">
-    Install the Mintlify GitHub app from your [dashboard](https://dashboard.mintlify.com/settings/organization/github-app).
-    
-    Our GitHub app automatically deploys your changes to your docs site, so you don't need to manage deployments yourself.
-</Accordion>
-<Accordion icon="palette" title="Update your site name and colors">
-    For a first change, let's update the name and colors of your docs site.
+    Chiri discovers available calendars automatically after a successful connection. If you use a self-signed certificate, enable **Accept invalid certificates** in the account form.
 
-    1. Open `docs.json` in your editor.
-    2. Change the `"name"` field to your project name.
-    3. Update the `"colors"` to match your brand.
-    4. Save and see your changes instantly at `http://localhost:3000`.
+    For a full overview of account options and supported server types, see [Accounts](/accounts/overview).
+  </Step>
+  <Step title="Select a calendar from the sidebar">
+    After adding your account, the sidebar lists all discovered calendars grouped under the account name. Click a calendar to load its tasks in the main panel. The task count is shown next to each calendar name.
 
-    <Tip>Try changing the primary color to see an immediate difference!</Tip>
-  </Accordion>
-</AccordionGroup>
+    <Tip>
+      You can add multiple CalDAV accounts and browse their calendars side by side. Each account syncs independently.
+    </Tip>
+  </Step>
+  <Step title="Create your first task">
+    With a calendar selected, create a new task in one of two ways:
 
-### Step 3: Go live
+    - Press **⌘N** (macOS) or **Ctrl+N** (Windows/Linux) to open the new task dialog.
+    - Click the **+** button in the top-right corner of the task list.
 
-<Accordion icon="rocket" title="Publish your docs">
-  1. Commit and push your changes.
-  2. Your docs will update and be live in moments!
-</Accordion>
+    Enter a title, optionally set a due date or priority, then confirm to save. Chiri queues the task for sync immediately.
 
-## Next steps
+    <Note>
+      Chiri syncs your tasks with the server automatically in the background. You do not need to trigger a manual sync — changes are pushed to the server within seconds.
+    </Note>
 
-Now that you have your docs running, explore these key features:
-
-<CardGroup cols={2}>
-
-<Card title="Write Content" icon="pen-to-square" href="/essentials/markdown">
-  Learn MDX syntax and start writing your documentation.
-</Card>
-
-<Card title="Customize style" icon="palette" href="/essentials/settings">
-  Make your docs match your brand perfectly.
-</Card>
-
-<Card title="Add code examples" icon="square-code" href="/essentials/code">
-  Include syntax-highlighted code blocks.
-</Card>
-
-<Card title="API documentation" icon="code" href="/api-reference/introduction">
-  Auto-generate API docs from OpenAPI specs.
-</Card>
-
-</CardGroup>
-
-<Note>
-  **Need help?** See our [full documentation](https://mintlify.com/docs) or join our [community](https://mintlify.com/community).
-</Note>
+    Keyboard shortcuts are available for most common actions. To view and customise them, open **Settings → Keyboard shortcuts**.
+  </Step>
+</Steps>

@@ -1,0 +1,155 @@
+---
+title: "Supported CalDAV servers and setup"
+description: "Chiri works with Nextcloud, Baikal, Radicale, RustiCal, Fastmail, Mailbox.org, and any generic CalDAV server. Find setup instructions for each."
+---
+
+Chiri connects to any CalDAV server that implements the standard, and includes built-in configuration for the most popular providers. Choosing the correct server type tells Chiri which URL paths to use when discovering your principal and calendar home, so it is important to pick the one that matches your setup.
+
+## Server setup
+
+<AccordionGroup>
+  <Accordion title="Nextcloud">
+    Nextcloud bundles CalDAV through its SabreDAV-based DAV server. Chiri uses well-known, stable paths that do not require auto-discovery.
+
+    **Enter your Nextcloud base URL**, for example:
+
+    ```text
+    https://cloud.example.com
+    ```
+
+    Do not include a path suffix — Chiri appends the correct paths automatically.
+
+    | Path | Value |
+    |---|---|
+    | Principal | `/remote.php/dav/principals/users/{username}/` |
+    | Calendar home | `/remote.php/dav/calendars/{username}/` |
+
+    **Nextcloud Login Flow** — Instead of entering a password manually, you can click **Use Nextcloud Login Flow** in the account form. This opens a browser window where you authenticate with your Nextcloud account. Chiri receives a scoped app password automatically, which is more secure than using your main password.
+  </Accordion>
+
+  <Accordion title="Baikal">
+    Baikal is a lightweight SabreDAV-based CalDAV server. Chiri uses fixed paths under the `/dav.php` prefix.
+
+    **Enter your Baikal base URL**, for example:
+
+    ```text
+    https://baikal.example.com
+    ```
+
+    | Path | Value |
+    |---|---|
+    | Principal | `/dav.php/principals/{username}/` |
+    | Calendar home | `/dav.php/calendars/{username}/` |
+
+    If you have installed Baikal in a subdirectory (e.g. `/baikal`), include that prefix in the server URL: `https://example.com/baikal`.
+  </Accordion>
+
+  <Accordion title="Radicale">
+    Radicale is a minimal Python CalDAV server. It uses the username as the top-level path component.
+
+    **Enter your Radicale base URL**, for example:
+
+    ```text
+    https://radicale.example.com
+    ```
+
+    | Path | Value |
+    |---|---|
+    | Principal | `/{username}/` |
+    | Calendar home | `/{username}/` |
+
+    Radicale does not separate the principal URL from the calendar home, so Chiri uses the same path for both. If Radicale is running on a non-standard port, include it in the URL: `https://radicale.example.com:5232`.
+  </Accordion>
+
+  <Accordion title="RustiCal">
+    RustiCal is a fast, self-hosted CalDAV server written in Rust. Chiri uses a dedicated principal path under `/caldav`.
+
+    **Enter your RustiCal base URL**, for example:
+
+    ```text
+    https://rustical.example.com
+    ```
+
+    | Path | Value |
+    |---|---|
+    | Principal | `/caldav/principal/{username}/` |
+    | Calendar home | Discovered from principal |
+
+    **RustiCal Login Flow** — Like Nextcloud, RustiCal supports a browser-based login flow. Click **Use RustiCal Login Flow** in the account form to authenticate via browser and receive credentials automatically. The server is validated by checking the `/ping` endpoint before opening the login page.
+  </Accordion>
+
+  <Accordion title="Fastmail">
+    Fastmail hosts CalDAV at a fixed, dedicated domain. The server URL is pre-filled when you select this type — you do not need to enter it yourself.
+
+    **Pre-filled URL:**
+
+    ```text
+    https://caldav.fastmail.com
+    ```
+
+    Fastmail uses standard `.well-known/caldav` auto-discovery, so Chiri discovers your principal and calendar home automatically after authentication. Enter your Fastmail email address as the username and your Fastmail password (or an app password if you have two-factor authentication enabled).
+  </Accordion>
+
+  <Accordion title="Mailbox.org">
+    Mailbox.org hosts CalDAV at a fixed domain. The server URL is pre-filled when you select this type.
+
+    **Pre-filled URL:**
+
+    ```text
+    https://caldav.mailbox.org
+    ```
+
+    Like Fastmail, Mailbox.org uses `.well-known/caldav` auto-discovery. Enter your Mailbox.org email address as the username and your account password.
+  </Accordion>
+
+  <Accordion title="Generic / other CalDAV server">
+    Use this type for any CalDAV server not listed above, or if you are unsure which type applies. Chiri performs a multi-step auto-discovery:
+
+    1. Tries `/.well-known/caldav` first.
+    2. Falls back to `/dav.php` and `/caldav` if `.well-known` is not configured.
+    3. Queries the principal URL for the calendar home set.
+
+    **Enter the base URL of your CalDAV server**, for example:
+
+    ```text
+    https://dav.example.com
+    ```
+
+    Chiri automatically strips common path suffixes from the URL you enter — `/remote.php/dav`, `/dav.php`, `/caldav`, and `/.well-known/caldav` — so you do not need to remove them manually before pasting.
+
+    <Tip>
+      If auto-discovery fails, try specifying the **Calendar home URL** directly in the Advanced section of the account form. See [advanced connection options](/accounts/advanced-connection) for details.
+    </Tip>
+  </Accordion>
+</AccordionGroup>
+
+## HTTP error codes
+
+If Chiri cannot connect to your server, the error message includes the HTTP status code returned. Here is what each code means:
+
+| Code | Meaning | What to check |
+|---|---|---|
+| **401** | Authentication failed | Username or password is incorrect |
+| **403** | Access forbidden | Your account does not have CalDAV access; check server permissions |
+| **404** | Wrong URL | The server URL or path is incorrect; try a different server type |
+| **429** | Rate limited | Too many requests; wait a moment and try again |
+| **5xx** | Server error | The server itself is having problems; try again later |
+
+## Compatibility
+
+Chiri syncs tasks stored as iCalendar `VTODO` objects. Any CalDAV server and any CalDAV client that supports `VTODO` is compatible.
+
+| Server | Status |
+|---|---|
+| Nextcloud | Fully supported |
+| Baikal | Fully supported |
+| Radicale | Fully supported |
+| RustiCal | Fully supported |
+| Fastmail | Fully supported |
+| Mailbox.org | Fully supported |
+| iCloud | Not supported (proprietary auth) |
+| Vikunja | Limited — known CalDAV bugs may cause data loss |
+
+<Warning>
+  Vikunja has several known CalDAV bugs that can cause unpredictable behavior, including potential data loss. Chiri warns you before connecting to a detected Vikunja server. Use a different CalDAV server if possible.
+</Warning>

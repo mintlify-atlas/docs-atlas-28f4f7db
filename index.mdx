@@ -1,133 +1,67 @@
 ---
-title: "Introduction"
-description: "Welcome to the new home for your documentation"
-icon: 'star'
+title: "Chiri: CalDAV task management for every platform"
+description: "Chiri is a free, open-source task manager that syncs with any CalDAV server. Works on Windows, macOS, and Linux with full offline support."
 ---
 
-## Setting up
+Chiri is a free, open-source task management app that keeps your to-do lists in sync across all your devices using the CalDAV standard. Connect to Nextcloud, Baikal, Radicale, RustiCal, Fastmail, or any CalDAV-compatible server — your tasks stay in sync with every other client you use, including Apple Reminders, Tasks.org, and DAVx⁵.
 
-Get your documentation site up and running in minutes.
-
-<Card
-  title="Start here"
-  icon="rocket"
-  href="/quickstart"
-  horizontal
->
-  Follow our three step quickstart guide.
-</Card>
-
-## Make it yours
-
-Design a docs site that looks great and empowers your users.
-
-<Columns cols={2}>
-  <Card
-    title="Edit locally"
-    icon="pen-to-square"
-    href="/development"
-  >
-    Edit your docs locally and preview them in real time.
+<CardGroup cols={2}>
+  <Card title="Installation" icon="download" href="/installation">
+    Download Chiri for Windows, macOS, or Linux. Packages available for Arch Linux (AUR) and Nix/NixOS.
   </Card>
-  <Card
-    title="Customize your site"
-    icon="palette"
-    href="/essentials/settings"
-  >
-    Customize the design and colors of your site to match your brand.
+  <Card title="Quick start" icon="rocket" href="/quickstart">
+    Connect your first CalDAV account and create your first task in under five minutes.
   </Card>
-    <Card
-    title="Set up navigation"
-    icon="map"
-    href="/essentials/navigation"
-  >
-    Organize your docs to help users find what they need and succeed with your product.
+  <Card title="Connecting accounts" icon="server" href="/accounts/overview">
+    Learn how to connect Nextcloud, Baikal, Radicale, RustiCal, Fastmail, and more.
   </Card>
-  <Card
-    title="API documentation"
-    icon="terminal"
-    href="/api-reference/introduction"
-  >
-    Auto-generate API documentation from OpenAPI specifications.
+  <Card title="Managing tasks" icon="list-check" href="/tasks/creating-tasks">
+    Create tasks, set due dates, add reminders, organize with tags, and build subtask trees.
   </Card>
-</Columns>
+</CardGroup>
 
-## Create beautiful pages
+## What Chiri can do
 
-Everything you need to create world-class documentation.
+Chiri is built around the iCalendar VTODO standard, so everything you create stays portable and interoperable with any CalDAV client.
 
-<Columns cols={2}>
-  <Card
-    title="Write with MDX"
-    icon="pen-fancy"
-    href="/essentials/markdown"
-  >
-    Use MDX to style your docs pages.
+<CardGroup cols={2}>
+  <Card title="CalDAV sync" icon="arrows-rotate">
+    Two-way sync with Nextcloud, Baikal, Radicale, RustiCal, Fastmail, Mailbox.org, and any generic CalDAV server.
   </Card>
-  <Card
-    title="Code samples"
-    icon="code"
-    href="/essentials/code"
-  >
-    Add sample code to demonstrate how to use your product.
+  <Card title="Recurring tasks" icon="repeat">
+    Full RRULE support — repeat daily, weekly, monthly, or on a custom schedule. Repeat from due date or completion date.
   </Card>
-  <Card
-    title="Images"
-    icon="image"
-    href="/essentials/images"
-  >
-    Display images and other media.
+  <Card title="Subtasks" icon="list-tree">
+    Nest tasks inside other tasks to break down complex projects. Subtasks sync as RELATED-TO in iCalendar.
   </Card>
-  <Card
-    title="Reusable snippets"
-    icon="recycle"
-    href="/essentials/reusable-snippets"
-  >
-    Write once and reuse across your docs.
+  <Card title="Tags & categories" icon="tags">
+    Organize tasks with colored, icon-tagged labels that sync as CATEGORIES across all your CalDAV clients.
   </Card>
-</Columns>
+  <Card title="Reminders" icon="bell">
+    Set time-based reminders relative to due date or as exact times. Notifications work natively on all platforms.
+  </Card>
+  <Card title="Import & export" icon="file-export">
+    Export tasks as ICS, JSON, Markdown, or CSV. Import ICS files from any CalDAV client.
+  </Card>
+</CardGroup>
 
-## Make your content agent ready
+## Get started
 
-Make your docs work for humans and AI agents alike.
+<Steps>
+  <Step title="Download Chiri">
+    Head to the [installation page](/installation) and download the right package for your operating system.
+  </Step>
+  <Step title="Connect a CalDAV account">
+    Open Chiri and follow the onboarding flow to connect your first CalDAV server. See [server types](/accounts/server-types) for setup instructions for popular servers.
+  </Step>
+  <Step title="Create your first task">
+    Click the **+** button or press **⌘N** / **Ctrl+N** to create a task. Add a title, set a due date, and hit Enter to save.
+  </Step>
+  <Step title="Sync across devices">
+    Chiri syncs automatically in the background. Use any CalDAV client — Apple Reminders, Tasks.org, DAVx⁵ — and changes appear in Chiri within seconds.
+  </Step>
+</Steps>
 
-<Columns cols={2}>
-  <Card
-    title="Prompt component"
-    icon="robot"
-    href="/agent-ready/prompt"
-  >
-    Embed shareable AI prompts readers can copy or open in Cursor.
-  </Card>
-  <Card
-    title="Visibility"
-    icon="eye"
-    href="/agent-ready/visibility"
-  >
-    Show different content to humans and agents reading your docs.
-  </Card>
-  <Card
-    title="Contextual menu"
-    icon="bolt"
-    href="/agent-ready/contextual"
-  >
-    Give readers one-click access to Claude, ChatGPT, Cursor, and more.
-  </Card>
-  <Card
-    title="AI coding tools"
-    icon="wand-magic-sparkles"
-    href="/ai-tools/claude-code"
-  >
-    Set up Claude Code, Cursor, or Windsurf with Mintlify's skill.
-  </Card>
-</Columns>
-
-## Need inspiration?
-
-<Card
-  title="See complete examples"
-  icon="stars"
-  href="https://mintlify.com/customers"
->
-  Browse our showcase of exceptional documentation sites.
-</Card>
+<Note>
+  Chiri is actively developed. If you run into any bugs, please [file an issue on GitHub](https://github.com/SapphoSys/chiri/issues).
+</Note>

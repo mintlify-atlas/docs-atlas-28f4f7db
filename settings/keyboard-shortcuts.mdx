@@ -1,0 +1,79 @@
+---
+title: "Keyboard shortcuts in Chiri"
+description: "A complete reference for all of Chiri's default keyboard shortcuts, plus instructions for customizing bindings in Settings → Keyboard Shortcuts."
+---
+
+Chiri provides keyboard shortcuts for the most common actions so you can navigate, create, and manage tasks without reaching for the mouse. Most shortcuts can be reassigned to any key combination you prefer. Open the shortcuts panel at any time with the default binding listed in the table below.
+
+## Default shortcuts
+
+Shortcuts are grouped by function. On macOS the meta key is **⌘ Command**; on Windows and Linux it is **Ctrl**.
+
+### Tasks
+
+| Action | Default binding |
+|--------|----------------|
+| Create new task | `⌘ / Ctrl` + `N` |
+| Delete selected task | `⌘ / Ctrl` + `Backspace` |
+| Toggle task completion | `X` |
+| Toggle completed tasks visible | `⌘ / Ctrl` + `Shift` + `H` |
+| Toggle unstarted tasks visible | `⌘ / Ctrl` + `U` |
+
+### Navigation
+
+| Action | Default binding |
+|--------|----------------|
+| Navigate to previous task | `↑` |
+| Navigate to next task | `↓` |
+| Go to previous list | `⌘ / Ctrl` + `[` |
+| Go to next list | `⌘ / Ctrl` + `]` |
+| Toggle sidebar | `⌘ / Ctrl` + `E` |
+| Focus search | `⌘ / Ctrl` + `F` |
+| Close editor / clear search | `Escape` |
+
+### General
+
+| Action | Default binding |
+|--------|----------------|
+| Sync with server | `⌘ / Ctrl` + `R` |
+| Open settings | `⌘ / Ctrl` + `,` |
+| Open keyboard shortcuts | `⌘ / Ctrl` + `/` |
+
+## Customizing shortcuts
+
+Every shortcut listed above can be rebound to a different key combination.
+
+<Steps>
+  <Step title="Open Settings → Keyboard Shortcuts">
+    Click the gear icon to open Settings, then select the **Keyboard Shortcuts** subtab under the **App** category. You can also use the default shortcut `⌘ / Ctrl` + `/` to jump directly to this panel.
+  </Step>
+  <Step title="Click the edit button">
+    Each shortcut row has a pencil icon on the right. Click it to open the shortcut editor for that action.
+  </Step>
+  <Step title="Press the new key combination">
+    With the editor open, press the keys you want to assign. Chiri captures the combination (including modifiers) and shows a preview.
+  </Step>
+  <Step title="Save">
+    Confirm the new binding. It takes effect immediately.
+  </Step>
+</Steps>
+
+To revert all shortcuts back to their original values, click **Reset to defaults** at the top of the Keyboard Shortcuts panel.
+
+<Warning>Some key combinations may conflict with OS-level shortcuts (for example, `⌘ Tab` on macOS or `Ctrl+Alt+Delete` on Windows). Chiri will accept the binding, but the OS shortcut may take precedence. Choose combinations that your OS does not reserve.</Warning>
+
+## Shortcut data model
+
+Each shortcut is stored with the following fields, which map to the `KeyboardShortcut` type in the codebase:
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `id` | string | Stable identifier for the action (e.g. `"new-task"`) |
+| `key` | string | The primary key (e.g. `"n"`, `"Escape"`, `"ArrowUp"`) |
+| `ctrl` | boolean | Whether Ctrl must be held (Windows / Linux primary modifier) |
+| `meta` | boolean | Whether the meta key must be held (⌘ on macOS, ⊞ Win key on Windows) |
+| `shift` | boolean | Whether Shift must be held |
+| `alt` | boolean | Whether Alt (⌥ on macOS) must be held |
+| `description` | string | Human-readable description shown in the settings UI |
+
+<Note>Chiri uses `meta` as the primary modifier on macOS and `ctrl` on Windows and Linux. When both `ctrl` and `meta` are false on a shortcut, the action triggers on the bare key alone (for example, `X` for toggle completion and `Escape` to close the editor).</Note>

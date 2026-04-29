@@ -1,0 +1,90 @@
+---
+title: "Customizing Chiri's appearance"
+description: "Control Chiri's theme, accent color, task list density, editor field visibility, and badge display to tailor the interface to your workflow."
+---
+
+Chiri's visual appearance is fully configurable. Open the gear icon to reach **Settings**, then navigate to **Look & Feel** for theme, accent color, and density options. Editor field and badge visibility are found under **Settings → Tasks → Editor** and **Settings → Tasks → Badges**.
+
+## Theme
+
+Chiri supports three theme modes. Navigate to **Settings → Look & Feel** and choose from the three buttons in the Theme row.
+
+| Option | Behavior |
+|--------|----------|
+| **Light** | Always use the light color scheme |
+| **Dark** | Always use the dark color scheme |
+| **System** | Follow the operating system's appearance preference |
+
+<Tip>Use **System** if you have automatic dark mode scheduled on your OS — Chiri will switch along with it without any manual changes.</Tip>
+
+## Accent color
+
+The accent color is used for buttons, focus rings, active selections, and other primary UI elements. You can choose from a set of built-in presets or enter any hex value.
+
+<Steps>
+  <Step title="Open Settings → Look & Feel">
+    Click the gear icon in the sidebar to open Settings, then select the **Look & Feel** tab.
+  </Step>
+  <Step title="Choose a mode">
+    Click **Use preset** to pick from the built-in color swatches, or **Use custom** to enter a hex value directly.
+  </Step>
+  <Step title="Select or enter a color">
+    In preset mode, click a color swatch. In custom mode, use the color picker or type a hex code (e.g. `#6366f1`) into the text field.
+  </Step>
+</Steps>
+
+The same **Look & Feel** screen also lets you set a **default calendar color** and a **default tag color**. Both support the same three modes: follow accent, use a preset, or use a custom hex value.
+
+## Task list density
+
+Task list density controls the vertical spacing between task rows.
+
+<CardGroup cols={2}>
+  <Card title="Comfortable" icon="layout-list">
+    The default setting. Each task row has more padding, making the list easier to scan at a glance.
+  </Card>
+  <Card title="Compact" icon="align-justify">
+    Tighter row spacing so more tasks are visible without scrolling. Useful on smaller screens or when managing long lists.
+  </Card>
+</CardGroup>
+
+Change the setting in **Settings → Look & Feel** using the **Task list density** toggle.
+
+## Editor field visibility
+
+When you open a task in the editor panel, Chiri shows a set of fields below the title. You can hide any field you don't use to reduce visual noise.
+
+Navigate to **Settings → Tasks → Editor** and toggle each field on or off.
+
+| Field | What it shows |
+|-------|--------------|
+| **Status & progress** | Status buttons (needs action, in process, completed, cancelled) and the percent-complete slider |
+| **Description** | Free-text notes area for the task |
+| **URL** | A link field associated with the task |
+| **Dates** | Start date and due date pickers |
+| **Priority** | Priority selector (none, low, medium, high) |
+| **Calendar** | Dropdown to move the task to a different calendar |
+| **Tags** | Labels attached to the task |
+| **Reminders** | List of scheduled reminder notifications for the task |
+| **Subtasks** | Nested child task list |
+
+<Note>Hiding a field only removes it from the editor UI. The underlying data is preserved and will sync normally — for example, hiding Reminders does not delete existing reminders on a task.</Note>
+
+## Task badge visibility
+
+Badges are the small metadata chips shown on each task row in the list (due date, tags, calendar, and so on). You can show or hide each badge type independently.
+
+Navigate to **Settings → Tasks → Badges** and toggle each badge on or off.
+
+| Badge | When it appears |
+|-------|----------------|
+| **Start date** | Task has a future start date set |
+| **Due date** | Task has a due date |
+| **Tags** | One or more tags are attached |
+| **Calendar** | The calendar the task belongs to |
+| **URL** | Task has a URL associated with it |
+| **Status** | Task is in-progress; shows percent complete |
+| **Repeat** | Task has a recurrence rule |
+| **Subtasks** | Task has child tasks; shows progress count and collapse toggle |
+
+<Tip>If your task list feels cluttered, try hiding the **Calendar** and **Tags** badges — they are often redundant when you are already filtered to a single calendar or tag view.</Tip>

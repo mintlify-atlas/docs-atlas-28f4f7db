@@ -1,0 +1,69 @@
+---
+title: "Creating and managing tasks in Chiri"
+description: "Learn how to create, edit, complete, and delete tasks in Chiri, plus keyboard shortcuts, sync behavior, and drag-and-drop reordering."
+---
+
+Chiri stores every task as an iCalendar VTODO record. Each change is written to the local database immediately and then synced to your CalDAV server in the background, so your tasks are always available offline and stay in sync across all devices and clients that share the same calendar.
+
+## Creating a task
+
+<Steps>
+  <Step title="Open the new task form">
+    Press **⌘N** (macOS) or **Ctrl+N** (Windows/Linux), or click the **+** button in the toolbar. A new task row appears at the bottom of the current list with an empty title field focused.
+  </Step>
+  <Step title="Enter the task title">
+    Type the title. This is the only required field; every other field is optional and can be filled in later.
+  </Step>
+  <Step title="Fill in optional fields">
+    Press **Tab** or click any field in the editor panel on the right to set a due date, priority, tags, description, or any other property. All fields are described in [Task fields and properties reference](/tasks/task-fields).
+  </Step>
+  <Step title="Save the task">
+    Press **Enter** to save, or click **Save** in the editor footer. The task is written to the local database and queued for sync to your CalDAV server.
+  </Step>
+</Steps>
+
+<Note>
+  If no calendar is active when you create a task, the task is saved as a local-only task. Local-only tasks are stored in Chiri's database but are not synced to any CalDAV server. You can assign a calendar to a local-only task at any time by opening it in the editor and selecting a calendar from the Calendar field.
+</Note>
+
+## Editing a task
+
+Click anywhere on a task row to open it in the editor panel. All fields are editable inline. Changes are saved automatically when you close the editor or move focus to another task.
+
+To edit a task's title directly in the list without opening the full editor, double-click the title text.
+
+## Completing a task
+
+Click the circular checkbox to the left of the task title to toggle completion. The task status is set to `completed` and the `COMPLETED` timestamp is written to the VTODO record. Clicking the checkbox again resets the status to `needs-action`.
+
+<Tip>
+  For recurring tasks, marking a task complete does not permanently finish it — instead, Chiri advances the due date to the next occurrence. See [Setting up recurring tasks](/tasks/recurring-tasks) for details.
+</Tip>
+
+## Deleting a task
+
+Right-click a task to open the context menu and choose **Delete**, or open the task in the editor and use the actions menu in the editor footer. If the task has subtasks, Chiri will ask whether to delete them along with the parent or promote them to the root level.
+
+<Warning>
+  Deletion cannot be undone. Once a task is deleted, Chiri adds it to the pending deletions queue and removes it from the CalDAV server on the next sync.
+</Warning>
+
+## How tasks sync
+
+Every create, update, and delete operation marks the task as `synced: false` in the local database. Chiri's background sync process picks up unsynced tasks and pushes them to the CalDAV server using the task's `href` (its URL on the server) and `etag` (its version identifier). If the server rejects a write due to a conflict, Chiri fetches the server version and merges the changes.
+
+## Keyboard shortcuts
+
+| Key                     | Action                          |
+| ----------------------- | ------------------------------- |
+| `⌘N` / `Ctrl+N`        | Create a new task               |
+| `Enter`                 | Save the current task           |
+| `Escape`                | Cancel / close the editor panel |
+
+## Drag-and-drop reordering
+
+Drag a task by its drag handle (the grip icon on the far left of the task row) to reorder it within the list. Chiri uses the `X-APPLE-SORT-ORDER` property to store sort positions, which is the same mechanism used by Apple Reminders and other Apple-ecosystem CalDAV clients. This ensures that manual sort order is preserved when tasks round-trip through a CalDAV server and are opened in another client.
+
+<Note>
+  Dropping one task onto another nests it as a subtask. To nest tasks intentionally, see [Organizing tasks with subtasks](/tasks/subtasks).
+</Note>

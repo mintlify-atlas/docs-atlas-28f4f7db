@@ -1,0 +1,123 @@
+---
+title: "Import and export tasks from Chiri"
+description: "Export tasks as ICS, JSON, Markdown, or CSV at single-task, single-calendar, or all-calendars scope, and import ICS files from any CalDAV client."
+---
+
+Chiri can export tasks in four formats and import tasks from standard ICS files. Exports work at three scopes — a single task (including subtasks), a single calendar, or all calendars at once — making it straightforward to back up your data, migrate between services, or share tasks with other tools.
+
+## Exporting tasks
+
+<Steps>
+  <Step title="Open the task actions menu">
+    Right-click a task in the list, or click the **⋯** (more actions) button that appears when you hover over a task. To export a whole calendar, right-click the calendar in the sidebar. To export everything, use **File → Export All**.
+  </Step>
+  <Step title="Choose Export">
+    Select **Export** from the context menu. The Export dialog opens showing the scope of the export (single task with subtasks, single calendar, or all calendars) and the number of tasks included.
+  </Step>
+  <Step title="Select a format">
+    Pick one of the four available formats. See the [format reference](#export-formats) below for details on what each produces.
+  </Step>
+  <Step title="Download or copy">
+    Click **Download** to save the file using the system file picker. Click **Copy** to copy the exported content directly to your clipboard — useful for pasting into another app without saving a file.
+  </Step>
+</Steps>
+
+## Export formats
+
+| Format | Extension | Best for |
+|---|---|---|
+| **ICS** (iCalendar) | `.ics` | Importing into other CalDAV clients, calendar apps, or task managers |
+| **JSON** | `.json` | Programmatic use, backups, or re-importing into Chiri |
+| **Markdown** | `.md` | Reading in a text editor, notes apps, or sharing as plain text |
+| **CSV** | `.csv` | Opening in spreadsheet apps such as Excel or Numbers |
+
+<AccordionGroup>
+  <Accordion title="ICS (iCalendar)">
+    Produces a standard `.ics` file containing a `VCALENDAR` wrapper and one `VTODO` component per task. All standard VTODO fields are included — summary, description, status, priority, due date, categories, recurrence, reminders, and parent-child relationships. The file can be imported by any CalDAV client, Apple Reminders, Thunderbird, or any app that supports the iCalendar standard.
+
+    When exporting a single task, its subtasks are included as additional `VTODO` components in the same file, with `RELATED-TO` properties pointing to the parent.
+  </Accordion>
+  <Accordion title="JSON">
+    Exports the raw task data as a JSON array. Each object contains all task fields as stored internally, including IDs, dates, tags, and sync metadata. This format is useful for full backups and for programmatic processing. The JSON export can also be re-imported into Chiri.
+
+    ```json
+    [
+      {
+        "id": "...",
+        "uid": "...",
+        "title": "Finish project brief",
+        "status": "needs-action",
+        "priority": "high",
+        "dueDate": "2026-05-01T00:00:00.000Z",
+        ...
+      }
+    ]
+    ```
+  </Accordion>
+  <Accordion title="Markdown">
+    Produces a checklist using GitHub-flavored Markdown checkbox syntax. Each task appears on its own line with a checkbox reflecting its current status:
+
+    - `[ ]` — needs action or in progress
+    - `[x]` — completed
+    - `[-]` — cancelled
+
+    Priority, due date, and category metadata are appended inline in parentheses when present. Descriptions are included as blockquotes below the task line. Subtasks are indented two spaces per level.
+
+    ```markdown
+    [ ] Finish project brief (Priority: high, Due: May 1, 2026)
+      > Full description text here
+      [x] Draft outline
+      [ ] Review with team
+    ```
+  </Accordion>
+  <Accordion title="CSV">
+    Exports a comma-separated file with the following columns: Title, Description, Status, Priority, Due Date, Start Date, Category, Created, and Modified. Values containing commas or quotes are properly escaped. This format opens directly in Excel, Numbers, Google Sheets, and similar tools.
+  </Accordion>
+</AccordionGroup>
+
+## Importing tasks
+
+Chiri imports tasks from standard ICS files and from JSON files (including Tasks.org backup files).
+
+<Steps>
+  <Step title="Open the import dialog">
+    Go to **File → Import** in the menu bar, or open **Settings → Data** and click **Import**.
+  </Step>
+  <Step title="Select a file">
+    Choose an `.ics` file or a `.json` file from your filesystem. ICS files exported from any CalDAV client, Apple Reminders, Thunderbird, or another Chiri installation are all supported.
+  </Step>
+  <Step title="Choose a target calendar">
+    Select the calendar you want the imported tasks to be added to. Imported tasks are initially marked as `synced: false` and will be pushed to the server on the next sync.
+  </Step>
+  <Step title="Confirm the import">
+    Review the count of tasks to be imported and confirm. Tasks are added to the local database immediately.
+  </Step>
+</Steps>
+
+<Info>
+  Chiri only imports `VTODO` components from ICS files. `VEVENT` (calendar events) and other component types are silently ignored. If your ICS file contains only events and no tasks, no tasks will be imported.
+
+  For JSON files, Chiri supports both its own export format (a plain array of task objects) and the Tasks.org backup format (a nested JSON structure where each entry contains a `vtodo` string).
+</Info>
+
+## Backing up all your data
+
+To create a complete backup of all your tasks, export all calendars as ICS:
+
+1. Use **File → Export All** (or right-click any calendar and choose **Export All Calendars**).
+2. Select **ICS** format.
+3. Save the file to a safe location.
+
+The resulting ICS file contains every task across all calendars as VTODO components and can be re-imported into Chiri or any compatible CalDAV client.
+
+<Tip>
+  If you use a self-hosted CalDAV server, the server itself is the authoritative backup. Exporting from Chiri is most useful when migrating to a new device or switching CalDAV providers.
+</Tip>
+
+## Resetting local data
+
+If you need to wipe all local data and start fresh, go to **Settings → Data → Reset Database**. This deletes the local SQLite database (`chiri.db`) and restarts the app.
+
+<Warning>
+  Resetting the database deletes all locally stored tasks, accounts, and calendars. Data that has already been synced to a CalDAV server is not affected — you can recover it by re-adding your accounts and running a sync. However, any tasks that were created locally and never synced will be permanently lost.
+</Warning>

@@ -1,0 +1,63 @@
+---
+title: "Installing and using Chiri on Windows"
+description: "Install Chiri on Windows using the MSI installer for x64 or ARM64. Covers auto-updates, system tray setup, SmartScreen, and Windows-specific notes."
+---
+
+Chiri ships as an MSI installer for Windows, with separate packages for x64 and ARM64 systems. Installation is straightforward: run the installer, accept the UAC prompt, and launch Chiri from the Start Menu.
+
+## Installation
+
+<Steps>
+  <Step title="Download the MSI installer">
+    Choose the package that matches your system architecture:
+
+    - [chiri\_0.8.1\_x64\_en-US.msi](https://github.com/SapphoSys/chiri/releases/download/app-v0.8.1/chiri_0.8.1_x64_en-US.msi) — x64 (most PCs)
+    - [chiri\_0.8.1\_arm64\_en-US.msi](https://github.com/SapphoSys/chiri/releases/download/app-v0.8.1/chiri_0.8.1_arm64_en-US.msi) — ARM64 (Surface Pro X, Copilot+ PCs)
+
+    If you are unsure which to use, open **Settings → System → About** and check the **System type** field.
+  </Step>
+  <Step title="Run the installer">
+    Double-click the downloaded `.msi` file. Windows will show a UAC prompt asking for permission to make changes — click **Yes** to continue. The installer runs silently and completes in a few seconds.
+
+    <Warning>
+      Windows Defender SmartScreen may display a warning the first time you run the installer, because Chiri is not yet widely recognized by Microsoft's reputation service. Click **More info** and then **Run anyway** to proceed.
+    </Warning>
+  </Step>
+  <Step title="Locate the installation">
+    Chiri installs to `%ProgramFiles%\Chiri` and creates a shortcut in the **Start Menu** under **Chiri**. A desktop shortcut is also created by default.
+  </Step>
+  <Step title="Launch Chiri">
+    Open Chiri from the **Start Menu** or your desktop shortcut. The onboarding screen will appear on first launch, where you can connect your first CalDAV account.
+  </Step>
+</Steps>
+
+## Auto-updates
+
+Chiri checks for updates automatically in the background. When a new version is available, a notification appears inside the app. You can also check for updates manually or configure update behavior from **Settings → Updates**.
+
+Updates are applied by downloading and running a new installer silently — you do not need to uninstall the previous version first.
+
+## System tray
+
+Chiri can add an icon to the Windows system tray (notification area). To enable it, open **Settings → System** and toggle **Enable system tray**. A restart is required to apply the change.
+
+Once enabled, the Chiri icon appears in the taskbar notification area. Right-click the icon to show or hide the main window. You can also minimize Chiri to the tray instead of closing it.
+
+## Data storage
+
+Chiri stores its database at:
+
+```
+%APPDATA%\moe.sapphic.Chiri\chiri.db
+```
+
+You can open this path directly by typing it into the Windows Explorer address bar or the Run dialog (`Win + R`). Back up this directory before reinstalling or migrating to a new machine.
+
+## SmartScreen warning
+
+Because Chiri is not yet code-signed with a widely trusted certificate, Windows Defender SmartScreen may display a blue warning screen when you first run the installer. This is expected for new or low-reputation software. To proceed:
+
+1. Click **More info** on the SmartScreen dialog.
+2. Click **Run anyway**.
+
+This warning will not appear again after the initial installation.

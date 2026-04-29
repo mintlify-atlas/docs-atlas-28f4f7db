@@ -1,0 +1,88 @@
+---
+title: "How Chiri syncs with your CalDAV server"
+description: "Chiri uses two-way CalDAV sync with ETag conflict detection, a pending-deletion queue, and per-calendar sync to keep tasks consistent across clients."
+---
+
+Chiri performs a full two-way sync with your CalDAV server on a per-calendar basis. Each sync cycle pushes your local changes first, then fetches the latest state from the server and reconciles differences. All task data is stored locally in SQLite so the app remains fully usable while offline — sync runs in the background when a connection is available.
+
+## Sync flow
+
+Each time a sync runs, Chiri works through the following steps for every calendar in every connected account:
+
+<Steps>
+  <Step title="Reconnect to the CalDAV server">
+    Chiri checks whether an active connection exists for each account. If not, it re-authenticates using the stored credentials. Accounts that fail to connect are skipped for the rest of the sync cycle, and a toast notification with an **Edit Account** action is shown so you can correct the credentials.
+  </Step>
+  <Step title="Sync calendars">
+    Chiri fetches the list of calendars from the server and compares it against the local list. New calendars are added, changed properties (display name, color, sync token) are updated, and calendars that no longer exist on the server are removed along with their tasks.
+  </Step>
+  <Step title="Push pending deletions">
+    Tasks deleted locally while offline are queued in a `pending_deletions` table rather than being immediately removed from the server. During sync, Chiri sends a `DELETE` request to the server for each queued entry and clears it from the queue once the server responds, regardless of whether the delete succeeded.
+  </Step>
+  <Step title="Push unsynced local changes">
+    Any task with `synced: false` is pushed to the server via HTTP `PUT`. Tasks that already have a server `href` are updated; tasks without one (newly created locally) are created at a new URL derived from the task's UID. On success, Chiri stores the returned ETag and marks the task as `synced: true`.
+  </Step>
+  <Step title="Fetch tasks from the server">
+    Chiri sends a `REPORT calendar-query` request to discover all VTODO items in the calendar, then follows up with a `REPORT calendar-multiget` to retrieve the full iCalendar data and current ETags for each task in a single round trip.
+  </Step>
+  <Step title="Reconcile remote and local tasks">
+    Chiri compares the server response against the local database by UID:
+
+    - **New remote task** — a UID present on the server but not locally is created in the local database.
+    - **Changed remote task** — if the remote ETag differs from the stored local ETag, and the local task is marked as synced, the local task is updated with the server version.
+    - **Deleted remote task** — a UID that exists locally (and is marked `synced: true`) but is absent from the server response is deleted from the local database.
+  </Step>
+</Steps>
+
+## How ETags prevent conflicts
+
+Every task stored on a CalDAV server has an ETag — a version token that changes whenever the task is modified. Chiri stores the ETag alongside each task and uses it during reconciliation.
+
+When comparing a remote task to a local one, Chiri only applies the server version if the remote ETag differs from the stored local ETag. If the ETags match, the task is considered up to date and is left unchanged. This prevents Chiri from overwriting a locally modified task with an identical server copy, and ensures that changes made by other clients are picked up as soon as the ETag changes.
+
+<Note>
+  If the server returns `null` instead of a task list (indicating a server error or unexpected response), Chiri skips the reconciliation step entirely for that calendar. Local changes that were already pushed are preserved, but no server-side deletions or updates are applied. This is a deliberate safeguard to prevent data loss when a server is temporarily unreachable or misbehaving.
+</Note>
+
+## What triggers a sync
+
+<CardGroup cols={3}>
+  <Card title="Automatic background sync" icon="clock">
+    When auto-sync is enabled in **Settings → Sync**, Chiri syncs on a configurable interval. You can also enable **Sync on startup** and **Sync on reconnect** to trigger a sync when the app launches or when network connectivity is restored.
+  </Card>
+  <Card title="Manual sync" icon="refresh-cw">
+    Click the **Sync** button in the toolbar, or use the sync action in the application menu to trigger a full sync immediately across all accounts and calendars.
+  </Card>
+  <Card title="Per-calendar sync" icon="calendar">
+    Sync always runs on a per-calendar basis. If one calendar fails, others continue syncing independently.
+  </Card>
+</CardGroup>
+
+## What gets synced
+
+Chiri maps task fields to standard iCalendar VTODO properties during sync:
+
+| Chiri field | VTODO property |
+|---|---|
+| Title | `SUMMARY` |
+| Description | `DESCRIPTION` |
+| Status | `STATUS` |
+| Priority | `PRIORITY` |
+| Due date | `DUE` |
+| Start date | `DTSTART` |
+| Completed date | `COMPLETED` |
+| Percent complete | `PERCENT-COMPLETE` |
+| Tags / categories | `CATEGORIES` |
+| Recurrence rule | `RRULE` |
+| Reminders | `VALARM` |
+| Parent task | `RELATED-TO` |
+| Sort order | `X-APPLE-SORT-ORDER` |
+| URL | `URL` |
+
+## What doesn't sync
+
+The following are stored locally only and are never written to the CalDAV server:
+
+- **App preferences** — theme, sort mode, default calendar, and other settings stored in the settings store.
+- **Tag colors** — tag colors are stored in a custom `X-TASKS-TAG-COLOR` property on each VTODO and round-trip through CalDAV, but they are not a standard CalDAV property and may not be preserved by all servers or clients.
+- **UI state** — which calendar or task is selected, whether the editor is open, and similar ephemeral state.

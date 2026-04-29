@@ -1,0 +1,62 @@
+---
+title: 'Chiri: cross-platform CalDAV task management'
+description: 'Chiri is a cross-platform desktop app for managing tasks over CalDAV, compatible with Nextcloud, Baikal, Radicale, RustiCal, Fastmail, and more.'
+---
+
+Chiri is a desktop task management app built on top of the CalDAV protocol. It is designed for people who want a native, cross-platform interface for their self-hosted or cloud task lists — without locking their data into a proprietary service. Because Chiri speaks standard CalDAV, your tasks stay in sync across any compliant server and can be accessed from other CalDAV-compatible clients at the same time.
+
+## Key features
+
+<CardGroup cols={2}>
+  <Card title="CalDAV sync" icon="arrow-right-arrow-left">
+    Reads and writes tasks using the RFC 4791 CalDAV standard. Works with any compliant server, including self-hosted options.
+  </Card>
+  <Card title="Cross-platform" icon="display">
+    Native installers for Windows, macOS, and Linux. Built with Tauri for a lightweight footprint on every platform.
+  </Card>
+  <Card title="Rich task model" icon="list-check">
+    Supports priorities, due dates, start dates, reminders, subtasks, tags, recurrence rules, and percent-complete tracking.
+  </Card>
+  <Card title="Multiple accounts" icon="server">
+    Connect to several CalDAV servers at once and manage all their calendars from a single sidebar.
+  </Card>
+  <Card title="Keyboard-first" icon="keyboard">
+    Customisable keyboard shortcuts for common actions — create, complete, delete, and navigate without reaching for the mouse.
+  </Card>
+  <Card title="Background sync" icon="rotate">
+    Automatic periodic sync keeps your local tasks up to date with the server while you work.
+  </Card>
+</CardGroup>
+
+## Compatibility
+
+Chiri has been tested against the following CalDAV servers and client applications.
+
+### Servers
+
+| Server          | Support |
+| --------------- | ------- |
+| Nextcloud Tasks | ✅      |
+| Baikal          | ✅      |
+| Radicale        | ✅      |
+| RustiCal        | ✅      |
+| Fastmail        | ✅      |
+
+### Clients
+
+Other CalDAV clients that can connect to the same server will see tasks created in Chiri, and vice versa.
+
+| Client          | Support |
+| --------------- | ------- |
+| DAVx⁵           | ✅      |
+| Apple Reminders | ✅      |
+| Tasks.org       | ✅      |
+| jtx Board       | ✅      |
+
+<Note>
+  If you have tested Chiri against a server or client not listed here, please [file an issue](https://github.com/SapphoSys/chiri/issues/new) so it can be added.
+</Note>
+
+## License
+
+Chiri is free and open-source software released under the [zlib/libpng](https://github.com/SapphoSys/chiri/blob/master/LICENSE) license. You are free to use, modify, and redistribute it in accordance with the terms of that license.

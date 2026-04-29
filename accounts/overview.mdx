@@ -1,0 +1,57 @@
+---
+title: "Connecting CalDAV accounts to Chiri"
+description: "CalDAV accounts let Chiri sync your tasks with a remote server. Connect one or more accounts, each holding its own set of calendars."
+---
+
+A CalDAV account in Chiri represents a connection to a CalDAV server — the remote service that stores and syncs your tasks. Each account can contain multiple calendars, and each calendar holds its own set of tasks. You can connect accounts from different servers at the same time; Chiri keeps them all in sync independently.
+
+## How to add an account
+
+<Steps>
+  <Step title="Open Settings and go to Connections">
+    Click the gear icon in the sidebar or press **⌘,** (macOS) / **Ctrl+,** (Windows, Linux) to open Settings. Select the **Connections** tab.
+  </Step>
+  <Step title="Click Add Account">
+    Click the **Add Account** button in the top-right corner of the Connections panel.
+  </Step>
+  <Step title="Fill in your account details">
+    Enter your server URL, username, and password. Choose the server type that matches your CalDAV provider from the dropdown. See [supported server types](/accounts/server-types) for the correct URL format for each provider.
+  </Step>
+  <Step title="Connect">
+    Click **Add Account**. Chiri connects to the server, discovers your calendars, and fetches your existing tasks. You can also click **Test connection** first to verify your credentials without saving.
+  </Step>
+</Steps>
+
+## Account fields
+
+| Field | Required | Description |
+|---|---|---|
+| **Account display name** | Yes | A label shown in the Chiri sidebar. Defaults to the display name returned by the server. |
+| **Server type** | Yes | The CalDAV server software. Choosing the correct type lets Chiri use the right discovery paths. |
+| **Server URL** | Yes | The base URL of your CalDAV server, e.g. `https://cloud.example.com`. For Fastmail and Mailbox.org, the URL is pre-filled. |
+| **Username** | Yes | Your login name on the CalDAV server, usually an email address or a short username. |
+| **Password** | Yes | Your account password. For Nextcloud and RustiCal, you can use the **Login Flow** button to authenticate via browser instead. |
+| **Calendar home URL** | No | Overrides automatic discovery with a direct path to your calendar collection. Found under **Advanced**. |
+| **Accept invalid certificates** | No | Bypasses TLS certificate validation for servers with self-signed certificates. Found under **Advanced**. |
+
+<Note>
+  Your password is stored locally on your device and is never sent anywhere other than your CalDAV server.
+</Note>
+
+## Managing accounts
+
+Once an account is connected, it appears in the Connections settings panel. From there you can:
+
+- **Edit** — Click the edit icon to update the server URL, credentials, or any other field.
+- **Test connection** — Click the pulse icon to re-verify the connection and see how many calendars are reachable.
+- **Remove** — Click the trash icon to disconnect the account and remove its tasks from Chiri. Tasks remain on the server and can be re-imported by adding the account again.
+
+Accounts that have lost their connection (for example, after a password change) are shown as **Disconnected** in the Connections panel. Edit the account and enter the new credentials to reconnect.
+
+## Multiple accounts
+
+Chiri supports any number of simultaneous accounts. Each account syncs independently, so a slow or offline server does not affect the others. All accounts and their calendars appear in the sidebar, and you can switch between them freely.
+
+<Info>
+  Tasks are always associated with a specific account and calendar. When you create a task, it is saved to whichever calendar is currently selected. If no account is connected, tasks are created as local-only and are not synced to any server.
+</Info>

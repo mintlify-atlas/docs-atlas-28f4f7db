@@ -1,0 +1,89 @@
+---
+title: "Setting up recurring tasks"
+description: "Learn how to configure daily, weekly, and monthly recurrence in Chiri using RFC 5545 RRULE syntax, including repeat-from and COUNT behavior."
+---
+
+Chiri supports full RFC 5545 RRULE syntax for recurring tasks. A recurring task automatically advances to its next occurrence when you mark it complete, rather than being permanently finished. The recurrence rule is stored in the `RRULE` property of the VTODO and is understood by any CalDAV client that implements RFC 5545 recurrence.
+
+## Setting recurrence
+
+Open a task in the editor and click the **Repeat** field. A picker appears with common presets and a free-text field for entering a custom RRULE value. Select a preset or type your own rule and confirm. The summary of the rule (for example, "Every Monday, Wednesday, and Friday") is shown in the Repeat field.
+
+## Common recurrence patterns
+
+<CodeGroup>
+
+```text Daily
+FREQ=DAILY
+```
+
+```text Weekly on specific days
+FREQ=WEEKLY;BYDAY=MO,WE,FR
+```
+
+```text Monthly on a specific date
+FREQ=MONTHLY;BYMONTHDAY=1
+```
+
+```text Every N days
+FREQ=DAILY;INTERVAL=3
+```
+
+```text With an end date
+FREQ=WEEKLY;UNTIL=20260101T000000Z
+```
+
+```text With a fixed count
+FREQ=DAILY;COUNT=10
+```
+
+</CodeGroup>
+
+The `BYDAY` values for weekly recurrence are two-letter abbreviations: `MO`, `TU`, `WE`, `TH`, `FR`, `SA`, `SU`.
+
+## Repeat-from option
+
+The **Repeat from** setting controls what date is used as the base when calculating the next occurrence after you complete a task.
+
+| Option          | Behavior                                                                                 |
+| --------------- | ---------------------------------------------------------------------------------------- |
+| Due date        | The next occurrence is calculated from the current due date. This is the default.        |
+| Completion date | The next occurrence is calculated from the date you actually completed the task. Use this for habits or maintenance tasks where the interval should reset from when you last did it, not from a fixed schedule. |
+
+This is stored internally as `repeatFrom: 0` (due date) or `repeatFrom: 1` (completion date).
+
+## How completion works
+
+When you mark a recurring task complete, Chiri checks whether the task has an `RRULE`. If it does:
+
+1. The next occurrence date is calculated using the repeat-from base date and the recurrence rule.
+2. The task's due date (and start date, if set) is advanced to the next occurrence. All reminder trigger times are shifted by the same delta.
+3. The task status is reset to `needs-action` and `percentComplete` is reset to 0.
+4. If the rule includes a `COUNT` parameter, it is decremented by 1.
+5. A toast notification confirms the new scheduled date.
+
+The task is never marked permanently complete during this process — it returns to the list with a future due date.
+
+<Note>
+  If the RRULE has `COUNT=1`, completing the task reaches the last occurrence. Chiri treats this as a normal (non-recurring) completion and marks the task permanently done.
+</Note>
+
+## Last occurrence
+
+When `COUNT` reaches 1, the next completion permanently marks the task as `completed` and sets the `COMPLETED` timestamp as usual. No further advancement occurs.
+
+```text
+RRULE:FREQ=DAILY;COUNT=1
+```
+
+## Cross-client compatibility
+
+`RRULE` is a standard iCalendar property. Any CalDAV client that implements RFC 5545 recurrence will honor the rule and display the task as recurring. Clients that do not support recurrence will display the task as a single instance with the current due date.
+
+<Tip>
+  If you need a task to repeat on a complex schedule not covered by the presets — for example, the last weekday of each month — you can enter the RRULE string directly in the custom field. Use an [RRULE generator](https://icalendar.org/rrule-tool.html) to construct the string if needed.
+</Tip>
+
+## Repeat badge
+
+Tasks with an active `RRULE` display a repeat icon badge on the task row. This badge is configurable in **Settings → Tasks → Badges** under the **Repeat** toggle.

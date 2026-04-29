@@ -1,0 +1,91 @@
+---
+title: "Advanced CalDAV connection options"
+description: "Configure a direct calendar home URL, accept self-signed TLS certificates, manage multiple accounts, and diagnose connection errors in Chiri."
+---
+
+Most accounts connect successfully using just a server URL, username, password, and server type. The options described on this page are for situations where auto-discovery does not work, your server uses a self-signed certificate, or you need to manage accounts from multiple servers at once.
+
+## Direct calendar home URL
+
+By default, Chiri discovers the location of your calendars automatically: it queries the principal URL to find the `calendar-home-set` property, then lists the calendars inside that collection. Some server configurations return incomplete discovery responses, or you may simply already know the exact path and want to skip the extra round-trips.
+
+**When to use it:** your server does not support `current-user-principal` or `calendar-home-set` discovery, you get a "Failed to discover CalDAV principal" error, or you want to connect directly to a specific calendar collection.
+
+**How to set it:**
+
+1. Open the account form (Settings → Connections → **Add Account** or the edit icon on an existing account).
+2. Click **Advanced** to expand the advanced section.
+3. Enter the full URL to your calendar collection in the **Calendar home URL** field, for example:
+
+```text
+https://dav.example.com/calendars/alice/
+```
+
+When a calendar home URL is provided, Chiri skips all principal and calendar-home discovery steps and sets the `calendarHome` directly to the URL you entered. The principal URL is also set to the same value.
+
+<Info>
+  The calendar home URL must point to the collection that contains your individual calendars (the parent directory), not to a specific calendar itself.
+</Info>
+
+## Self-signed certificates
+
+If your CalDAV server uses a self-signed TLS certificate, Chiri will fail to connect by default because the certificate is not trusted by your system's certificate store.
+
+**The "Accept invalid certificates" toggle** is in the Advanced section of the account form. Enabling it tells Chiri to skip TLS certificate validation for that account.
+
+Chiri also detects certificate errors automatically: if a connection attempt fails with a network error and the server responds when certificate validation is bypassed, Chiri shows a prompt asking whether you want to proceed. You can accept at that prompt instead of enabling the toggle manually.
+
+<Warning>
+  Accepting invalid certificates means Chiri cannot verify the server's identity. On untrusted networks, this could allow an attacker to intercept your credentials. Only enable this option if you manage the server yourself and are connecting over a network you trust, such as a local home network or a VPN.
+</Warning>
+
+## Multiple accounts
+
+Chiri supports connecting to any number of CalDAV accounts simultaneously, including accounts from different servers. Each account syncs independently, so you can have a Nextcloud account for work tasks and a Fastmail account for personal tasks side by side.
+
+All connected accounts and their calendars appear in the sidebar. Click a calendar to see its tasks, or use the **All tasks** view to see tasks across every account at once. When you create a task, it is saved to the calendar that is currently selected in the sidebar.
+
+To add another account, go to Settings → Connections and click **Add Account**. There is no limit on the number of accounts you can connect.
+
+## Troubleshooting connection issues
+
+<AccordionGroup>
+  <Accordion title="Authentication failed">
+    Your username or password is incorrect.
+
+    - Double-check the username — for most servers it is your full email address.
+    - Re-enter the password carefully; passwords are case-sensitive.
+    - If you use two-factor authentication, you may need to generate an app password in your server's settings and use that instead of your main password.
+    - For Nextcloud and RustiCal, try the **Login Flow** button to authenticate via browser instead.
+  </Accordion>
+
+  <Accordion title="CalDAV not found">
+    Chiri could not find a CalDAV service at the URL you entered.
+
+    - Make sure you entered the base URL without a path suffix. For example, use `https://cloud.example.com` rather than `https://cloud.example.com/remote.php/dav`.
+    - Try a different server type. If you are unsure what software your server runs, try **Generic / other**.
+    - Check that CalDAV is enabled on the server — some providers require you to activate it in the account or service settings.
+  </Accordion>
+
+  <Accordion title="Access forbidden">
+    The server returned a 403 response, meaning your credentials were accepted but your account does not have permission to access the CalDAV service.
+
+    - Check that CalDAV access is enabled for your user account in the server's admin panel.
+    - Some servers (for example, Nextcloud) allow administrators to restrict app access. Ask your server administrator to enable CalDAV for your account.
+  </Accordion>
+
+  <Accordion title="Failed to discover CalDAV principal">
+    Chiri could connect to the server but could not locate your principal URL through auto-discovery. This happens on servers that do not advertise `current-user-principal` in their PROPFIND responses.
+
+    - Try specifying the **Calendar home URL** directly in the Advanced section. Enter the full path to your calendar collection, for example `https://dav.example.com/calendars/alice/`.
+    - Try switching to a more specific server type if you selected **Generic / other**.
+    - Check your server's documentation for the CalDAV endpoint path.
+  </Accordion>
+
+  <Accordion title="Rate limit errors">
+    The server returned a 429 response, meaning Chiri sent too many requests in a short period.
+
+    - Wait a minute and try again.
+    - If this happens regularly during sync, the server may have strict rate limits. Check your server's settings or documentation for rate limit configuration.
+  </Accordion>
+</AccordionGroup>

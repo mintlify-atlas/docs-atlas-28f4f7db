@@ -1,0 +1,171 @@
+---
+title: "Installing and using Chiri on Linux"
+description: "Install Chiri on Linux via DEB or RPM packages, AUR on Arch Linux, or a Nix flake for NixOS and Home Manager. Covers notifications and system tray."
+---
+
+Chiri supports Linux via `.deb` and `.rpm` packages for Debian/Ubuntu and Fedora/RHEL-based systems, an AUR package for Arch Linux users, and a Nix flake for NixOS and Home Manager. Choose the installation method that matches your distribution.
+
+## Installation
+
+<Tabs>
+  <Tab title="DEB (Debian/Ubuntu)">
+    Download the package for your architecture:
+
+    - [chiri\_0.8.1\_amd64.deb](https://github.com/SapphoSys/chiri/releases/download/app-v0.8.1/chiri_0.8.1_amd64.deb) — x86\_64
+    - [chiri\_0.8.1\_arm64.deb](https://github.com/SapphoSys/chiri/releases/download/app-v0.8.1/chiri_0.8.1_arm64.deb) — ARM64
+
+    Install with `dpkg`:
+
+    ```bash
+    sudo dpkg -i chiri_0.8.1_amd64.deb
+    ```
+
+    For ARM64:
+
+    ```bash
+    sudo dpkg -i chiri_0.8.1_arm64.deb
+    ```
+  </Tab>
+  <Tab title="RPM (Fedora/RHEL)">
+    Download the package for your architecture:
+
+    - [chiri-0.8.1-1.x86\_64.rpm](https://github.com/SapphoSys/chiri/releases/download/app-v0.8.1/chiri-0.8.1-1.x86_64.rpm) — x86\_64
+    - [chiri-0.8.1-1.aarch64.rpm](https://github.com/SapphoSys/chiri/releases/download/app-v0.8.1/chiri-0.8.1-1.aarch64.rpm) — aarch64
+
+    Install with `rpm`:
+
+    ```bash
+    sudo rpm -i chiri-0.8.1-1.x86_64.rpm
+    ```
+
+    For aarch64:
+
+    ```bash
+    sudo rpm -i chiri-0.8.1-1.aarch64.rpm
+    ```
+  </Tab>
+  <Tab title="Arch Linux (AUR)">
+    Chiri is available on the AUR in two variants. Use `chiri-bin` if you want a faster installation with a pre-built binary, or `chiri` to build from source.
+
+    **Pre-built binary (recommended)**
+
+    ```bash
+    yay -S chiri-bin
+    # or
+    paru -S chiri-bin
+    ```
+
+    **Build from source**
+
+    ```bash
+    yay -S chiri
+    # or
+    paru -S chiri
+    ```
+
+    **Manual installation with makepkg**
+
+    For `chiri-bin`:
+
+    ```bash
+    git clone https://aur.archlinux.org/chiri-bin.git
+    cd chiri-bin
+    makepkg -si
+    ```
+
+    For `chiri` (source build):
+
+    ```bash
+    git clone https://aur.archlinux.org/chiri.git
+    cd chiri
+    makepkg -si
+    ```
+  </Tab>
+  <Tab title="Nix / NixOS">
+    Chiri is available as a Nix flake. Until the package is published to `nixpkgs`, add it as a flake input.
+
+    **Add the flake input**
+
+    ```nix
+    {
+      inputs = {
+        # ... other inputs ...
+        chiri = {
+          url = "github:SapphoSys/chiri";
+          inputs.nixpkgs.follows = "nixpkgs";
+        };
+        # ... other inputs ...
+      };
+    }
+    ```
+
+    **NixOS**
+
+    ```nix
+    # flake.nix
+    {
+      inputs = {
+        nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
+        chiri = {
+          url = "github:SapphoSys/chiri";
+          inputs.nixpkgs.follows = "nixpkgs";
+        };
+      };
+      outputs = { nixpkgs, chiri, ... }: {
+        nixosConfigurations.your-hostname = nixpkgs.lib.nixosSystem {
+          system = "x86_64-linux"; # or "aarch64-linux"
+          modules = [
+            {
+              environment.systemPackages = [
+                chiri.packages.x86_64-linux.default
+                # use "chiri.packages.x86_64-linux.bin" for the pre-built binary
+              ];
+            }
+            # ... etc
+          ];
+        };
+      };
+    }
+    ```
+
+    **Home Manager**
+
+    ```nix
+    { pkgs, inputs, ... }:
+    {
+      home.packages = [
+        inputs.chiri.packages.${pkgs.system}.default
+        # use "inputs.chiri.packages.${pkgs.system}.bin" for the pre-built binary
+      ];
+    }
+    ```
+  </Tab>
+</Tabs>
+
+<Note>
+  Flatpak and AppImage support is planned for a future release.
+</Note>
+
+## Data storage
+
+Chiri stores its database at:
+
+```
+~/.config/moe.sapphic.Chiri/chiri.db
+```
+
+This directory also contains application configuration. You can back it up or move it before reinstalling.
+
+## System tray
+
+To enable the system tray icon, open **Settings → System** and toggle **Enable system tray**. A restart is required to apply the change.
+
+Most desktop environments support the system tray natively. If you are running GNOME, you will need the [AppIndicator and KStatusNotifierItem Support](https://extensions.gnome.org/extension/615/appindicator-support/) extension — without it, the tray icon will not appear.
+
+## Notifications
+
+Chiri uses libnotify to send desktop notifications. Make sure a notification daemon is running on your system (most full desktop environments include one). Common daemons include `dunst`, `mako`, `swaync`, and the built-in daemons in GNOME and KDE Plasma.
+
+## Wayland
+
+Chiri currently runs under XWayland on Wayland compositors. Native Wayland support depends on upstream progress in Tauri and WebKitGTK. If you encounter issues under XWayland, try setting `WEBKIT_DISABLE_COMPOSITING_MODE=1` as a workaround for some rendering artifacts.

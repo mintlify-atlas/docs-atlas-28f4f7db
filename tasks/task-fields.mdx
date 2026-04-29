@@ -1,0 +1,159 @@
+---
+title: "Task fields and properties reference"
+description: "Comprehensive reference for every task field in Chiri — title, status, priority, dates, reminders, URL, and more — with iCalendar mappings."
+---
+
+Every task in Chiri is backed by an iCalendar VTODO record as defined in [RFC 5545](https://www.rfc-editor.org/rfc/rfc5545). The fields available in the task editor map directly to VTODO properties, which means any data you enter is interoperable with other CalDAV clients that support the VTODO component. The table below lists every field, whether it is required, and the iCalendar property it maps to.
+
+## Field reference
+
+| Field            | Required | iCalendar property  | Notes                                                    |
+| ---------------- | -------- | ------------------- | -------------------------------------------------------- |
+| Title            | Yes      | `SUMMARY`           | Free-text string; supports Unicode.                      |
+| Description      | No       | `DESCRIPTION`       | Multi-line free-text. Some clients insert default placeholder text; Chiri filters those out on import. |
+| Status           | No       | `STATUS`            | See [Status values](#status) below.                      |
+| Priority         | No       | `PRIORITY`          | See [Priority values](#priority) below.                  |
+| Due date         | No       | `DUE`               | All-day (`VALUE=DATE`) or date-time variant.             |
+| Start date       | No       | `DTSTART`           | All-day (`VALUE=DATE`) or date-time variant.             |
+| Percent complete | No       | `PERCENT-COMPLETE`  | Integer 0–100.                                           |
+| URL              | No       | `URL`               | Any valid URL. Displayed as a badge on the task row.     |
+| Tags             | No       | `CATEGORIES`        | See [Organizing tasks with tags](/tasks/tags).           |
+| Reminders        | No       | `VALARM`            | See [Reminders](#reminders) below.                       |
+| Recurrence       | No       | `RRULE`             | See [Setting up recurring tasks](/tasks/recurring-tasks).|
+
+---
+
+## Title
+
+The title is the only required field. It maps to `SUMMARY` in the VTODO. Keep titles concise; longer descriptions belong in the Description field.
+
+```text
+SUMMARY:Buy groceries
+```
+
+---
+
+## Description
+
+The description is a free-text multiline field that maps to `DESCRIPTION`. Use it for notes, checklists written in plain text, or any context that does not fit in the title.
+
+```text
+DESCRIPTION:Pick up milk\, eggs\, and bread.\nCheck the pantry first.
+```
+
+<Note>
+  Chiri automatically filters out placeholder descriptions inserted by apps such as Tasks.org ("Default Tasks.org description") and Mozilla Thunderbird ("Default Mozilla Description") when importing tasks. These are not shown in the editor.
+</Note>
+
+---
+
+## Status
+
+The status field reflects where a task is in its lifecycle. It maps to `STATUS` in the VTODO.
+
+| Chiri value    | iCalendar value  | Description                              |
+| -------------- | ---------------- | ---------------------------------------- |
+| `needs-action` | `NEEDS-ACTION`   | Default. The task has not been started.  |
+| `in-process`   | `IN-PROCESS`     | The task is actively being worked on.    |
+| `completed`    | `COMPLETED`      | The task is done. Sets `COMPLETED` timestamp. |
+| `cancelled`    | `CANCELLED`      | The task was abandoned.                  |
+
+Clicking the checkbox on a task row toggles between `needs-action` and `completed`. To set `in-process` or `cancelled`, use the Status field in the editor or right-click → **Set status**.
+
+---
+
+## Priority
+
+The priority field maps to the `PRIORITY` integer property in iCalendar. RFC 5545 uses 1 (highest) through 9 (lowest), with 0 meaning no priority.
+
+| Chiri value | iCalendar integer | Description               |
+| ----------- | ----------------- | ------------------------- |
+| `none`      | `0`               | No priority set.          |
+| `low`       | `9`               | Low importance.           |
+| `medium`    | `5`               | Medium importance.        |
+| `high`      | `1`               | High importance; urgent.  |
+
+When Chiri reads a task from a CalDAV server, integer values 1–4 are mapped to `high`, 5 is mapped to `medium`, and 6–9 are mapped to `low`.
+
+---
+
+## Due date
+
+The due date is the deadline for the task. It maps to `DUE` in the VTODO. Chiri supports two variants:
+
+- **All-day** — a calendar date with no time component, written as `DUE;VALUE=DATE:20260101`.
+- **Date and time** — a specific moment in UTC, written as `DUE:20260101T090000Z`.
+
+You can switch between all-day and time-specific when picking the date in the editor. The due date is shown as a badge on the task row and is used as the reference date for reminders and recurrence calculations.
+
+---
+
+## Start date
+
+The start date is the earliest point at which work on the task should begin. It maps to `DTSTART` in the VTODO. Like the due date, it supports all-day and date-time variants.
+
+Tasks with a start date in the future can be hidden from the main task list using the **Hide unstarted tasks** setting, reducing visual clutter until you actually need to act on them.
+
+---
+
+## Percent complete
+
+The percent complete field is an integer from 0 to 100 that maps to `PERCENT-COMPLETE`. It is set automatically to 100 when a task is marked complete and reset to 0 when it is uncompleted. You can also set it manually in the editor to track partial progress.
+
+```text
+PERCENT-COMPLETE:50
+```
+
+---
+
+## URL
+
+The URL field stores any single URL associated with the task. It maps to the `URL` property defined in RFC 7986. Typical uses include linking to a GitHub issue, a document, or a webpage relevant to the task. When set, a link icon badge appears on the task row.
+
+```text
+URL:https://github.com/example/repo/issues/42
+```
+
+---
+
+## Reminders
+
+Reminders trigger a desktop notification at a specified time relative to the due date, or at an absolute date and time. Each reminder is stored as a `VALARM` component nested inside the `VTODO`.
+
+Chiri supports the following relative offsets from the due date:
+
+| Offset label      | Duration before due |
+| ----------------- | ------------------- |
+| At due time       | 0 minutes           |
+| 5 minutes before  | 5 minutes           |
+| 15 minutes before | 15 minutes          |
+| 30 minutes before | 30 minutes          |
+| 1 hour before     | 1 hour              |
+| 2 hours before    | 2 hours             |
+| 1 day before      | 1 day               |
+| 2 days before     | 2 days              |
+| 1 week before     | 7 days              |
+
+For all-day tasks, relative reminders fire at a configurable hour on the relevant day (default 9:00 AM, adjustable in Settings → Notifications).
+
+A single task can have multiple reminders. Click **Add reminder** in the Reminders section of the editor to add another. Each reminder is stored as a separate `VALARM` block.
+
+```text
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Default Chiri description
+TRIGGER;RELATED=END:-PT15M
+END:VALARM
+```
+
+<Info>
+  Reminders require notification permission. On macOS, grant permission in System Settings → Notifications. On other platforms, enable notifications in the Chiri notification settings.
+</Info>
+
+---
+
+## Field visibility
+
+You can hide fields you do not use from the editor panel. Go to **Settings → Tasks → Editor** and toggle the `EditorFieldVisibility` options. Hidden fields are not deleted — they are simply not shown in the editor UI. The underlying data is preserved and synced normally.
+
+Similarly, the badges shown on each task row in the list can be configured in **Settings → Tasks → Badges**.

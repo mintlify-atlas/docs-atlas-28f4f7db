@@ -1,0 +1,74 @@
+---
+title: "Organizing tasks with tags"
+description: "Learn how to create and apply tags in Chiri, filter tasks by tag, and how tag names and colors sync via iCalendar CATEGORIES and a custom property."
+---
+
+Tags in Chiri map to iCalendar `CATEGORIES`, which is a standard property supported by many CalDAV clients. This means any tag name you create in Chiri will be visible to other clients that read `CATEGORIES`, and any categories set by other clients will be imported as tags in Chiri.
+
+## Creating tags
+
+<Tabs>
+  <Tab title="Settings">
+    Go to **Settings → Tags** to manage all your tags in one place. Click the **+** button to create a new tag. You can set the name, choose a color, and optionally add an icon or emoji.
+  </Tab>
+  <Tab title="Inline in the editor">
+    Open any task in the editor, scroll to the **Tags** section, and click **Add tag**. The tag picker shows existing tags and includes a button to create a new one without leaving the editor.
+  </Tab>
+</Tabs>
+
+## Tag properties
+
+Each tag has the following properties:
+
+| Property | Required | Description                                                                                 |
+| -------- | -------- | ------------------------------------------------------------------------------------------- |
+| Name     | Yes      | The text label. Stored as the `CATEGORIES` value in the VTODO.                              |
+| Color    | Yes      | A hex color (`#RRGGBB`). Auto-generated from the tag name if not set manually.              |
+| Icon     | No       | A [Lucide](https://lucide.dev) icon name (e.g. `star`, `briefcase`). Shown in the UI only. |
+| Emoji    | No       | One or more emoji characters. Displayed instead of the icon when both are set.              |
+
+## Applying tags to tasks
+
+Open a task in the editor and click **Add tag** in the Tags section. The picker lists all available tags. Click a tag to add it. A task can have any number of tags. To remove a tag from a task, click the **×** button on the tag chip in the editor.
+
+Tags already applied to the current task appear with a checkmark in the picker. Tags are displayed as colored chips in both the editor and on the task row in the list.
+
+## Tag colors
+
+Tag colors are stored in a custom iCalendar property `X-TASKS-TAG-COLOR` alongside the standard `CATEGORIES` property. The format uses a pipe separator between the tag name and the hex color value:
+
+```text
+CATEGORIES:Work,Urgent
+X-TASKS-TAG-COLOR:Work|4F8EF7
+X-TASKS-TAG-COLOR:Urgent|E74C3C
+```
+
+When Chiri reads a task from a CalDAV server, it looks for `X-TASKS-TAG-COLOR` entries and applies the stored colors to the matching tag names (matched case-insensitively). If a tag color has been changed since the task was last synced, Chiri marks all tasks with that tag as unsynced so the updated color is pushed to the server on the next sync cycle.
+
+<Note>
+  CalDAV clients that do not support `X-TASKS-TAG-COLOR` will ignore the property and display the tag names (from `CATEGORIES`) without color. The tag names are always preserved in the standard `CATEGORIES` field, so there is no data loss.
+</Note>
+
+## Filtering by tag
+
+Click a tag name in the sidebar to filter the task list to show only tasks that have that tag. The active tag filter is shown in the toolbar. Click the tag again, or click elsewhere in the sidebar, to clear the filter.
+
+When a tag filter is active, new tasks created in the list are automatically assigned that tag.
+
+## How tags sync
+
+Tags are written as a comma-separated `CATEGORIES` value on the VTODO. Each tag color is written as a separate `X-TASKS-TAG-COLOR` line. Both are included every time a task is serialized and sent to the CalDAV server.
+
+```text
+CATEGORIES:Shopping\,Personal
+X-TASKS-TAG-COLOR:Shopping|2ECC71
+X-TASKS-TAG-COLOR:Personal|9B59B6
+```
+
+<Info>
+  Commas within tag names are escaped as `\,` in the iCalendar output to comply with RFC 5545 text escaping rules. Chiri unescapes them correctly when reading tasks back.
+</Info>
+
+## Deleting a tag
+
+Go to **Settings → Tags**, select a tag, and click **Delete**. Deleting a tag removes it from all tasks that currently have it and marks those tasks as unsynced. The `CATEGORIES` value on those tasks will be updated on the next sync to remove the deleted tag name.
